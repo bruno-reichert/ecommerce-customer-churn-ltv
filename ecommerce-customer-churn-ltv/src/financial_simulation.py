@@ -9,24 +9,22 @@ Implements:
 5. 2-Panel Executive Dashboard (Incremental Value & Break-Even Curve).
 """
 
-import json
 import sys
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 # Guarantee project root is in sys.path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import joblib
-import numpy as np
-import pandas as pd
 
 # Headless rendering backend
 import matplotlib
+import numpy as np
+import pandas as pd
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import seaborn as sns
-
 from src.config import (
     BASE_WIN_BACK_RATE,
     COUPON_COST,
@@ -35,9 +33,9 @@ from src.config import (
     METRICS_JSON_PATH,
     MODELS_DIR,
     SENSITIVITY_COUPON_COSTS,
+    update_metrics_json,
 )
 from src.model_pipeline import (
-    load_out_of_time_splits,
     prepare_features_and_target,
 )
 
@@ -50,7 +48,7 @@ def run_honest_scenario_simulation(
     X_test: pd.DataFrame,
     y_test: pd.Series,
     df_test_full: pd.DataFrame
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     Simulates commercial retention strategies on Snapshot 2 (N = 55,525).
     Evaluates Top-10% and Top-20% ML targeting against Random Selection at identical N.
@@ -240,23 +238,20 @@ def run_honest_scenario_simulation(
     # ==========================================
     # 5. Export to reports/metrics.json
     # ==========================================
-    metrics_export = {
-        "dataset_snapshot_2_test": {
-            "total_customers": n_total,
-            "repurchased_count": total_repurchasers,
-            "prevalence_rate_pct": round(prevalence * 100, 2),
-            "at_risk_spend_pool_brl": round(total_spend_potential, 2)
-        },
-        "simulation_strategies": strategy_rows,
+    simulation_export = {
+        "test_cohort_size": n_total,
+        "repurchased_count": total_repurchasers,
+        "prevalence_rate_pct": round(prevalence * 100, 2),
+        "at_risk_spend_pool_brl": round(total_spend_potential, 2),
+        "strategy_scoreboard": strategy_rows,
         "breakeven_analysis": breakeven_rows,
         "persona_payoff_top10": persona_rows
     }
 
-    with open(METRICS_JSON_PATH, "w") as f:
-        json.dump(metrics_export, f, indent=4)
-    print(f"💾 Updated metrics repository: {METRICS_JSON_PATH}")
+    update_metrics_json("commercial_simulation", simulation_export)
+    print(f"💾 Merged commercial simulation metrics into: {METRICS_JSON_PATH}")
 
-    return metrics_export
+    return simulation_export
 
 
 def main():

@@ -6,7 +6,7 @@ Reports ROC-AUC, PR-AUC against the prevalence baseline, Brier Score, and Cumula
 
 import sys
 from pathlib import Path
-from typing import Any, Dict, Tuple
+from typing import Any
 
 # Guarantee project root is in sys.path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -28,14 +28,13 @@ from sklearn.pipeline import Pipeline
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-
-from src.config import FIGURES_DIR, RANDOM_SEED
+from src.config import FIGURES_DIR, RANDOM_SEED, update_metrics_json
 from src.model_pipeline import build_preprocessor_pipeline, load_out_of_time_splits
 
 FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def compute_cumulative_gains_and_lift(y_true: pd.Series, y_prob: np.ndarray, top_pct: float = 0.10) -> Tuple[float, float]:
+def compute_cumulative_gains_and_lift(y_true: pd.Series, y_prob: np.ndarray, top_pct: float = 0.10) -> tuple[float, float]:
     """
     Computes Cumulative Gains (% of true positives captured in top X%)
     and Lift (ratio of capture rate vs random selection).
@@ -67,7 +66,7 @@ def evaluate_model_repurchase(
     y_train: pd.Series,
     X_test: pd.DataFrame,
     y_test: pd.Series
-) -> Tuple[Dict[str, Any], np.ndarray]:
+) -> tuple[dict[str, Any], np.ndarray]:
     """
     Fits model on training snapshot and evaluates on out-of-time test snapshot.
     Evaluates probability of repurchase (the rare positive event).
@@ -198,6 +197,10 @@ def run_baseline_benchmarks(
 
     cols = ["Model", "ROC-AUC", "PR-AUC", "Prevalence Baseline", "Brier Score", "Top 10% Gains", "Top 10% Lift", "Top 20% Lift"]
     print(display_df[cols].to_string(index=False))
+    # Record baseline model metrics to reports/metrics.json via non-destructive merge
+    baseline_records = results_df.to_dict(orient="records")
+    update_metrics_json("baseline_scoreboard", baseline_records)
+    print("💾 Saved baseline scoreboard to reports/metrics.json")
     print("=" * 78)
 
     return results_df

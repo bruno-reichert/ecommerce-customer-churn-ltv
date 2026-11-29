@@ -1,104 +1,280 @@
 {
-    "dataset_snapshot_2_test": {
-        "total_customers": 55525,
+    "dataset_snapshots": {
+        "snapshot_1_train": {
+            "t0_cutoff_date": "2017-09-01 00:00:00",
+            "outcome_window_days": 180,
+            "total_customers": 21664,
+            "repurchased_count": 354,
+            "repurchase_rate_pct": 1.63
+        },
+        "snapshot_2_test": {
+            "t0_cutoff_date": "2018-03-01 00:00:00",
+            "outcome_window_days": 180,
+            "total_customers": 55525,
+            "repurchased_count": 653,
+            "repurchase_rate_pct": 1.18
+        }
+    },
+    "descriptive_personas": [
+        {
+            "persona": "Active / Recent Buyers",
+            "customers": 10716,
+            "recency": 25.347844344904814,
+            "frequency": 1.0,
+            "monetary": 122.59827547592386,
+            "revenue": 1313763.12,
+            "cust_share": 19.29941467807294,
+            "rev_share": 14.573652829118444
+        },
+        {
+            "persona": "At-Risk High Spenders",
+            "customers": 18333,
+            "recency": 184.09125075001364,
+            "frequency": 1.0,
+            "monetary": 300.2703992799869,
+            "revenue": 5504857.23,
+            "cust_share": 33.017559657811795,
+            "rev_share": 61.06571034196989
+        },
+        {
+            "persona": "Champions / Loyal VIPs",
+            "customers": 1623,
+            "recency": 138.90702402957487,
+            "frequency": 2.1053604436229203,
+            "monetary": 302.03999999999996,
+            "revenue": 490210.92,
+            "cust_share": 2.9230076542098153,
+            "rev_share": 5.43793904118937
+        },
+        {
+            "persona": "Lost / Hibernating Shoppers",
+            "customers": 24853,
+            "recency": 195.3760954411942,
+            "frequency": 1.0,
+            "monetary": 68.63614452983543,
+            "revenue": 1705814.1,
+            "cust_share": 44.76001800990545,
+            "rev_share": 18.92269778772229
+        }
+    ],
+    "out_of_time_splits": {
+        "train": {
+            "snapshot_t0": "2017-09-01 00:00:00",
+            "n_samples": 17331,
+            "repurchase_rate_pct": 1.63,
+            "churn_rate_pct": 98.37,
+            "min_purchase_date": "2016-10-03",
+            "max_purchase_date": "2017-08-31"
+        },
+        "validation": {
+            "snapshot_t0": "2017-09-01 00:00:00",
+            "n_samples": 4333,
+            "repurchase_rate_pct": 1.64,
+            "churn_rate_pct": 98.36,
+            "min_purchase_date": "2016-10-03",
+            "max_purchase_date": "2017-08-31"
+        },
+        "test": {
+            "snapshot_t0": "2018-03-01 00:00:00",
+            "n_samples": 55525,
+            "repurchase_rate_pct": 1.18,
+            "churn_rate_pct": 98.82,
+            "min_purchase_date": "2016-10-03",
+            "max_purchase_date": "2018-03-01"
+        }
+    },
+    "baseline_scoreboard": [
+        {
+            "Model": "1. Dummy (Prior Mean)",
+            "ROC-AUC": 0.5,
+            "PR-AUC": 0.011760468257541647,
+            "Prevalence Baseline": 0.011760468257541647,
+            "Brier Score": 0.011643032233868178,
+            "Top 10% Gains": 9.647779479326186,
+            "Top 10% Lift": 0.9647779479326187,
+            "Top 20% Gains": 19.60183767228178,
+            "Top 20% Lift": 0.9800918836140888
+        },
+        {
+            "Model": "2. Logistic Regression",
+            "ROC-AUC": 0.5852142153689935,
+            "PR-AUC": 0.024596613629749162,
+            "Prevalence Baseline": 0.011760468257541647,
+            "Brier Score": 0.19208328342825387,
+            "Top 10% Gains": 18.223583460949463,
+            "Top 10% Lift": 1.8223583460949464,
+            "Top 20% Gains": 29.709035222052066,
+            "Top 20% Lift": 1.4854517611026035
+        },
+        {
+            "Model": "3. Random Forest (100 Trees)",
+            "ROC-AUC": 0.5659548034607396,
+            "PR-AUC": 0.01807768245823224,
+            "Prevalence Baseline": 0.011760468257541647,
+            "Brier Score": 0.2037162396934461,
+            "Top 10% Gains": 16.232771822358348,
+            "Top 10% Lift": 1.6232771822358347,
+            "Top 20% Gains": 29.096477794793262,
+            "Top 20% Lift": 1.4548238897396633
+        }
+    ],
+    "tuned_xgboost": {
+        "model_name": "Tuned XGBoost",
+        "best_cv_pr_auc": 0.0349,
+        "best_hyperparameters": {
+            "classifier__subsample": 1.0,
+            "classifier__n_estimators": 100,
+            "classifier__min_child_weight": 1,
+            "classifier__max_depth": 4,
+            "classifier__learning_rate": 0.02,
+            "classifier__colsample_bytree": 0.8
+        },
+        "test_roc_auc": 0.5558,
+        "test_pr_auc": 0.0165,
+        "prevalence_baseline": 0.0118,
+        "test_brier_score": 0.194,
+        "top_10_lift": 1.84,
+        "top_10_gains_pct": 18.4,
+        "top_20_lift": 1.36,
+        "top_20_gains_pct": 27.1
+    },
+    "model_evaluation_summary": {
+        "test_roc_auc": 0.5558,
+        "test_pr_auc": 0.0165,
+        "prevalence_baseline": 0.0118,
+        "test_brier_score": 0.194,
+        "top_10_gains_pct": 18.4,
+        "top_10_lift": 1.84,
+        "top_20_gains_pct": 27.1,
+        "top_20_lift": 1.36
+    },
+    "shap_top_drivers": [
+        {
+            "rank": 1,
+            "feature": "Recency Days",
+            "mean_abs_shap": 0.1308
+        },
+        {
+            "rank": 2,
+            "feature": "Avg Installments",
+            "mean_abs_shap": 0.1186
+        },
+        {
+            "rank": 3,
+            "feature": "Avg Freight Ratio",
+            "mean_abs_shap": 0.094
+        },
+        {
+            "rank": 4,
+            "feature": "Max Delivery Delay",
+            "mean_abs_shap": 0.0929
+        },
+        {
+            "rank": 5,
+            "feature": "Total Spend",
+            "mean_abs_shap": 0.0597
+        }
+    ],
+    "commercial_simulation": {
+        "test_cohort_size": 55525,
         "repurchased_count": 653,
         "prevalence_rate_pct": 1.18,
-        "at_risk_spend_pool_brl": 106353.25
-    },
-    "simulation_strategies": [
-        {
-            "Strategy": "1. Status Quo (Do Nothing)",
-            "Customers Targeted": 0,
-            "Targeted %": "0.0%",
-            "Campaign Cost (R$)": 0.0,
-            "Gross Preserved (R$)": 0.0,
-            "Net Profit (R$)": 0.0,
-            "ROI (%)": 0.0,
-            "Incremental vs Random (R$)": 0.0
-        },
-        {
-            "Strategy": "Top 10% ML-Targeted",
-            "Customers Targeted": 5552,
-            "Targeted %": "10%",
-            "Campaign Cost (R$)": 83280.0,
-            "Gross Preserved (R$)": 5284.83,
-            "Net Profit (R$)": -77995.17,
-            "ROI (%)": -93.7,
-            "Incremental vs Random (R$)": 2626.24
-        },
-        {
-            "Strategy": "Top 20% ML-Targeted",
-            "Customers Targeted": 11105,
-            "Targeted %": "20%",
-            "Campaign Cost (R$)": 166575.0,
-            "Gross Preserved (R$)": 7128.86,
-            "Net Profit (R$)": -159446.14,
-            "ROI (%)": -95.7,
-            "Incremental vs Random (R$)": 1811.2
-        },
-        {
-            "Strategy": "Blanket Marketing (100%)",
-            "Customers Targeted": 55525,
-            "Targeted %": "100%",
-            "Campaign Cost (R$)": 832875.0,
-            "Gross Preserved (R$)": 26588.31,
-            "Net Profit (R$)": -806286.69,
-            "ROI (%)": -96.8,
-            "Incremental vs Random (R$)": 0.0
-        }
-    ],
-    "breakeven_analysis": [
-        {
-            "Voucher Unit Cost": "R$ 10.00",
-            "Blanket Break-Even Win-Back": "522.08%",
-            "Top 10% ML Break-Even Win-Back": "262.64%",
-            "Natural Prevalence Rate": "1.18%"
-        },
-        {
-            "Voucher Unit Cost": "R$ 15.00",
-            "Blanket Break-Even Win-Back": "783.12%",
-            "Top 10% ML Break-Even Win-Back": "393.96%",
-            "Natural Prevalence Rate": "1.18%"
-        },
-        {
-            "Voucher Unit Cost": "R$ 20.00",
-            "Blanket Break-Even Win-Back": "1044.16%",
-            "Top 10% ML Break-Even Win-Back": "525.28%",
-            "Natural Prevalence Rate": "1.18%"
-        }
-    ],
-    "persona_payoff_top10": [
-        {
-            "Persona": "Active / Recent Buyers",
-            "Targeted in Top 10%": 2934,
-            "Targeted Share %": 52.845821325648416,
-            "Spend Preserved (R$)": 1552.64,
-            "Net Profit (R$)": -42457.36,
-            "ROI (%)": -96.5
-        },
-        {
-            "Persona": "At-Risk High Spenders",
-            "Targeted in Top 10%": 1470,
-            "Targeted Share %": 26.476945244956774,
-            "Spend Preserved (R$)": 1361.56,
-            "Net Profit (R$)": -20688.44,
-            "ROI (%)": -93.8
-        },
-        {
-            "Persona": "Champions / Loyal VIPs",
-            "Targeted in Top 10%": 469,
-            "Targeted Share %": 8.447406340057636,
-            "Spend Preserved (R$)": 2214.59,
-            "Net Profit (R$)": -4820.41,
-            "ROI (%)": -68.5
-        },
-        {
-            "Persona": "Lost / Hibernating Shoppers",
-            "Targeted in Top 10%": 679,
-            "Targeted Share %": 12.229827089337174,
-            "Spend Preserved (R$)": 156.05,
-            "Net Profit (R$)": -10028.95,
-            "ROI (%)": -98.5
-        }
-    ]
+        "at_risk_spend_pool_brl": 106353.25,
+        "strategy_scoreboard": [
+            {
+                "Strategy": "1. Status Quo (Do Nothing)",
+                "Customers Targeted": 0,
+                "Targeted %": "0.0%",
+                "Campaign Cost (R$)": 0.0,
+                "Gross Preserved (R$)": 0.0,
+                "Net Profit (R$)": 0.0,
+                "ROI (%)": 0.0,
+                "Incremental vs Random (R$)": 0.0
+            },
+            {
+                "Strategy": "Top 10% ML-Targeted",
+                "Customers Targeted": 5552,
+                "Targeted %": "10%",
+                "Campaign Cost (R$)": 83280.0,
+                "Gross Preserved (R$)": 5284.83,
+                "Net Profit (R$)": -77995.17,
+                "ROI (%)": -93.7,
+                "Incremental vs Random (R$)": 2626.24
+            },
+            {
+                "Strategy": "Top 20% ML-Targeted",
+                "Customers Targeted": 11105,
+                "Targeted %": "20%",
+                "Campaign Cost (R$)": 166575.0,
+                "Gross Preserved (R$)": 7128.86,
+                "Net Profit (R$)": -159446.14,
+                "ROI (%)": -95.7,
+                "Incremental vs Random (R$)": 1811.2
+            },
+            {
+                "Strategy": "Blanket Marketing (100%)",
+                "Customers Targeted": 55525,
+                "Targeted %": "100%",
+                "Campaign Cost (R$)": 832875.0,
+                "Gross Preserved (R$)": 26588.31,
+                "Net Profit (R$)": -806286.69,
+                "ROI (%)": -96.8,
+                "Incremental vs Random (R$)": 0.0
+            }
+        ],
+        "breakeven_analysis": [
+            {
+                "Voucher Unit Cost": "R$ 10.00",
+                "Blanket Break-Even Win-Back": "522.08%",
+                "Top 10% ML Break-Even Win-Back": "262.64%",
+                "Natural Prevalence Rate": "1.18%"
+            },
+            {
+                "Voucher Unit Cost": "R$ 15.00",
+                "Blanket Break-Even Win-Back": "783.12%",
+                "Top 10% ML Break-Even Win-Back": "393.96%",
+                "Natural Prevalence Rate": "1.18%"
+            },
+            {
+                "Voucher Unit Cost": "R$ 20.00",
+                "Blanket Break-Even Win-Back": "1044.16%",
+                "Top 10% ML Break-Even Win-Back": "525.28%",
+                "Natural Prevalence Rate": "1.18%"
+            }
+        ],
+        "persona_payoff_top10": [
+            {
+                "Persona": "Active / Recent Buyers",
+                "Targeted in Top 10%": 2934,
+                "Targeted Share %": 52.845821325648416,
+                "Spend Preserved (R$)": 1552.64,
+                "Net Profit (R$)": -42457.36,
+                "ROI (%)": -96.5
+            },
+            {
+                "Persona": "At-Risk High Spenders",
+                "Targeted in Top 10%": 1470,
+                "Targeted Share %": 26.476945244956774,
+                "Spend Preserved (R$)": 1361.56,
+                "Net Profit (R$)": -20688.44,
+                "ROI (%)": -93.8
+            },
+            {
+                "Persona": "Champions / Loyal VIPs",
+                "Targeted in Top 10%": 469,
+                "Targeted Share %": 8.447406340057636,
+                "Spend Preserved (R$)": 2214.59,
+                "Net Profit (R$)": -4820.41,
+                "ROI (%)": -68.5
+            },
+            {
+                "Persona": "Lost / Hibernating Shoppers",
+                "Targeted in Top 10%": 679,
+                "Targeted Share %": 12.229827089337174,
+                "Spend Preserved (R$)": 156.05,
+                "Net Profit (R$)": -10028.95,
+                "ROI (%)": -98.5
+            }
+        ]
+    }
 }

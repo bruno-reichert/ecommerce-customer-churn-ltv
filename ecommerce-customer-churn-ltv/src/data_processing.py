@@ -8,24 +8,23 @@ Features strictly mask any delivery or review event that occurred after the snap
 
 import sys
 from pathlib import Path
-from typing import Dict, Tuple
 
 # Guarantee project root is in sys.path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import numpy as np
 import pandas as pd
-
 from src.config import (
     DATA_PROCESSED,
     DATA_RAW,
     OUTCOME_WINDOW_DAYS,
     T0_TEST_TIMESTAMP,
     T0_TRAIN_TIMESTAMP,
+    update_metrics_json,
 )
 
 
-def load_raw_tables(data_dir: Path = DATA_RAW) -> Dict[str, pd.DataFrame]:
+def load_raw_tables(data_dir: Path = DATA_RAW) -> dict[str, pd.DataFrame]:
     """Loads the core Olist CSV tables into a dictionary of DataFrames."""
     path = Path(data_dir)
     tables = {
@@ -41,7 +40,7 @@ def load_raw_tables(data_dir: Path = DATA_RAW) -> Dict[str, pd.DataFrame]:
     return tables
 
 
-def build_unified_orders_dataframe(tables: Dict[str, pd.DataFrame]) -> pd.DataFrame:
+def build_unified_orders_dataframe(tables: dict[str, pd.DataFrame]) -> pd.DataFrame:
     """
     Merges relational tables into a single order-level DataFrame.
     Pre-aggregates payments, items, and reviews to guarantee zero row duplication.
@@ -240,6 +239,26 @@ def export_snapshots(
     """Exports both snapshots and clean orders to Parquet."""
     out_path = Path(output_dir)
     out_path.mkdir(parents=True, exist_ok=True)
+
+    # Record metadata to reports/metrics.json via non-destructive merge
+    split_metadata = {
+        "snapshot_1_train": {
+            "t0_cutoff_date": T0_TRAIN_TIMESTAMP,
+            "outcome_window_days": OUTCOME_WINDOW_DAYS,
+            "total_customers": len(df_train_snapshot),
+            "repurchased_count": int(df_train_snapshot["repurchased_in_window"].sum()),
+            "repurchase_rate_pct": round(float(df_train_snapshot["repurchased_in_window"].mean() * 100), 2)
+        },
+        "snapshot_2_test": {
+            "t0_cutoff_date": T0_TEST_TIMESTAMP,
+            "outcome_window_days": OUTCOME_WINDOW_DAYS,
+            "total_customers": len(df_test_snapshot),
+            "repurchased_count": int(df_test_snapshot["repurchased_in_window"].sum()),
+            "repurchase_rate_pct": round(float(df_test_snapshot["repurchased_in_window"].mean() * 100), 2)
+        }
+    }
+    update_metrics_json("dataset_snapshots", split_metadata)
+    print("💾 Saved snapshot metadata to reports/metrics.json")
 
     # 1. Snapshot 1 (Train)
     train_file = out_path / "customer_features_train.parquet"

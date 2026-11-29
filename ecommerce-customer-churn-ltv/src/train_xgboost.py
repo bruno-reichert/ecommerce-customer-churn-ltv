@@ -19,14 +19,13 @@ from sklearn.metrics import (
 )
 from sklearn.model_selection import RandomizedSearchCV
 from sklearn.pipeline import Pipeline
-from xgboost import XGBClassifier
-
 from src.baseline_models import compute_cumulative_gains_and_lift
-from src.config import MODELS_DIR, RANDOM_SEED
+from src.config import MODELS_DIR, RANDOM_SEED, update_metrics_json
 from src.model_pipeline import (
     build_preprocessor_pipeline,
     load_out_of_time_splits,
 )
+from xgboost import XGBClassifier
 
 MODELS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -112,7 +111,7 @@ def train_and_tune_xgboost(
     gains_20, lift_20 = compute_cumulative_gains_and_lift(y_test, y_test_prob, top_pct=0.20)
 
     print("\n" + "=" * 70)
-    print("🎯 OUT-OF-TIME EVALUATION ON SNAPSHOT 2 (N = {:,})".format(len(X_test)))
+    print(f"🎯 OUT-OF-TIME EVALUATION ON SNAPSHOT 2 (N = {len(X_test):,})")
     print("=" * 70)
     print(f"   • ROC-AUC:      {test_auc:.4f}")
     print(f"   • PR-AUC:       {test_pr:.4f} (Prevalence Baseline: {prevalence:.4f})")
@@ -124,6 +123,23 @@ def train_and_tune_xgboost(
     model_path = MODELS_DIR / "best_xgboost_churn_pipeline.joblib"
     joblib.dump(tuned_pipeline, model_path)
     print(f"\n💾 Saved tuned pipeline artifact to: {model_path}")
+
+    # Record tuned XGBoost metrics to reports/metrics.json via non-destructive merge
+    xgb_metrics_export = {
+        "model_name": "Tuned XGBoost",
+        "best_cv_pr_auc": round(float(search.best_score_), 4),
+        "best_hyperparameters": search.best_params_,
+        "test_roc_auc": round(test_auc, 4),
+        "test_pr_auc": round(test_pr, 4),
+        "prevalence_baseline": round(prevalence, 4),
+        "test_brier_score": round(test_brier, 4),
+        "top_10_lift": round(lift_10, 2),
+        "top_10_gains_pct": round(gains_10, 1),
+        "top_20_lift": round(lift_20, 2),
+        "top_20_gains_pct": round(gains_20, 1)
+    }
+    update_metrics_json("tuned_xgboost", xgb_metrics_export)
+    print("💾 Saved tuned XGBoost metrics to reports/metrics.json")
 
     return tuned_pipeline
 

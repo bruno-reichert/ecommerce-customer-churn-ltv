@@ -22,7 +22,7 @@ from sklearn.preprocessing import StandardScaler
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import seaborn as sns
-from src.config import DATA_PROCESSED, FIGURES_DIR, RANDOM_SEED
+from src.config import DATA_PROCESSED, FIGURES_DIR, RANDOM_SEED, update_metrics_json
 
 sns.set_theme(style="whitegrid", palette="muted")
 plt.rcParams.update({
@@ -170,6 +170,11 @@ def assign_and_profile_personas(
     ).reset_index()
     final_summary["cust_share"] = (final_summary["customers"] / len(rfm)) * 100
     final_summary["rev_share"] = (final_summary["revenue"] / rfm["monetary"].sum()) * 100
+
+    # Record persona profiles to reports/metrics.json via non-destructive merge
+    persona_metrics = final_summary.to_dict(orient="records")
+    update_metrics_json("descriptive_personas", persona_metrics)
+    print("💾 Saved descriptive personas to reports/metrics.json")
 
     print("\n🏷️ DESCRIPTIVE COMMERCIAL PERSONA PROFILES:")
     print(final_summary[["persona", "customers", "cust_share", "recency", "frequency", "monetary", "rev_share"]].to_string(index=False))

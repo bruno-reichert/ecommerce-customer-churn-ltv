@@ -7,7 +7,6 @@ Uses Snapshot 1 for Train/Val and Snapshot 2 for Test (Option 2).
 
 import sys
 from pathlib import Path
-from typing import List, Tuple
 
 # Guarantee project root is in sys.path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -20,7 +19,6 @@ from sklearn.impute import SimpleImputer
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
-
 from src.config import DATA_PROCESSED, RANDOM_SEED
 
 
@@ -49,7 +47,7 @@ class TopCategoriesGrouper(BaseEstimator, TransformerMixin):
         return np.asarray(input_features, dtype=object)
 
 
-def prepare_features_and_target(df_customers: pd.DataFrame) -> Tuple[pd.DataFrame, pd.Series, List[str], List[str]]:
+def prepare_features_and_target(df_customers: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series, list[str], list[str]]:
     """
     Prepares feature matrix X and target y.
     TARGET DEFINITION:
@@ -92,7 +90,7 @@ def prepare_features_and_target(df_customers: pd.DataFrame) -> Tuple[pd.DataFram
     return X, y, numerical_features, categorical_features
 
 
-def build_preprocessor_pipeline(numerical_features: List[str], categorical_features: List[str]) -> ColumnTransformer:
+def build_preprocessor_pipeline(numerical_features: list[str], categorical_features: list[str]) -> ColumnTransformer:
     """
     Creates an atomic Scikit-Learn ColumnTransformer:
     - Numerical: Median Imputer (fitted on X_train only) -> StandardScaler
@@ -124,12 +122,14 @@ def build_preprocessor_pipeline(numerical_features: List[str], categorical_featu
     return preprocessor
 
 
-def load_out_of_time_splits() -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.Series, pd.Series, pd.Series, List[str], List[str]]:
+def load_out_of_time_splits() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.Series, pd.Series, pd.Series, list[str], list[str]]:
     """
     Option 2: Rolling Snapshots Out-of-Time Splitting.
     - Snapshot 1 (T0 = 2017-09-01): Partitioned into Train (80%) and Val (20%) via Stratification.
     - Snapshot 2 (T0 = 2018-03-01): Held-out Test Set (100% unseen future time horizon).
     """
+    from src.config import T0_TEST_TIMESTAMP, T0_TRAIN_TIMESTAMP, update_metrics_json
+
     train_snap_path = DATA_PROCESSED / "customer_features_train.parquet"
     test_snap_path = DATA_PROCESSED / "customer_features_test.parquet"
 
@@ -154,6 +154,35 @@ def load_out_of_time_splits() -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame,
     print(f"Train Set (Snapshot 1 - 80%): {len(X_train):,} samples (Repurchase Rate: {y_train.mean()*100:.2f}%)")
     print(f"Val Set   (Snapshot 1 - 20%): {len(X_val):,} samples (Repurchase Rate: {y_val.mean()*100:.2f}%)")
     print(f"Test Set  (Snapshot 2 - 100%): {len(X_test):,} samples (Repurchase Rate: {y_test.mean()*100:.2f}%)")
+
+    # Save exact split metadata to metrics.json
+    splits_meta = {
+        "train": {
+            "snapshot_t0": T0_TRAIN_TIMESTAMP,
+            "n_samples": len(X_train),
+            "repurchase_rate_pct": round(float(y_train.mean() * 100), 2),
+            "churn_rate_pct": round(float((1 - y_train.mean()) * 100), 2),
+            "min_purchase_date": str(pd.to_datetime(df_train_snap["first_purchase_timestamp"]).min().date()),
+            "max_purchase_date": str(pd.to_datetime(df_train_snap["last_purchase_timestamp"]).max().date())
+        },
+        "validation": {
+            "snapshot_t0": T0_TRAIN_TIMESTAMP,
+            "n_samples": len(X_val),
+            "repurchase_rate_pct": round(float(y_val.mean() * 100), 2),
+            "churn_rate_pct": round(float((1 - y_val.mean()) * 100), 2),
+            "min_purchase_date": str(pd.to_datetime(df_train_snap["first_purchase_timestamp"]).min().date()),
+            "max_purchase_date": str(pd.to_datetime(df_train_snap["last_purchase_timestamp"]).max().date())
+        },
+        "test": {
+            "snapshot_t0": T0_TEST_TIMESTAMP,
+            "n_samples": len(X_test),
+            "repurchase_rate_pct": round(float(y_test.mean() * 100), 2),
+            "churn_rate_pct": round(float((1 - y_test.mean()) * 100), 2),
+            "min_purchase_date": str(pd.to_datetime(df_test_snap["first_purchase_timestamp"]).min().date()),
+            "max_purchase_date": str(pd.to_datetime(df_test_snap["last_purchase_timestamp"]).max().date())
+        }
+    }
+    update_metrics_json("out_of_time_splits", splits_meta)
 
     return X_train, X_val, X_test, y_train, y_val, y_test, num_cols, cat_cols
 
