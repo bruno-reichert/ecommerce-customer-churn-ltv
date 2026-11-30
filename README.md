@@ -1,31 +1,32 @@
 # 📦 E-Commerce Customer Churn, RFM Segmentation & LTV Analytics
-### End-to-End Retention Analytics, Out-of-Time XGBoost Modeling & Commercial Simulation on Brazilian Marketplace Data (Olist)
+### End-to-End Retention Analytics, Out-of-Time Rolling Snapshot Modeling & Commercial Simulation on Brazilian Marketplace Data (Olist)
 
 [![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![CI Quality Gate](https://github.com/bruno-reichert/ecommerce-customer-churn-ltv/actions/workflows/ci.yml/badge.svg)](https://github.com/bruno-reichert/ecommerce-customer-churn-ltv/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/Code_License-MIT-yellow.svg)](LICENSE)
 [![Data License: CC BY-NC-SA 4.0](https://img.shields.io/badge/Data_License-CC_BY--NC--SA_4.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
-[![Tests: Pytest](https://img.shields.io/badge/Tests-Pytest_Passing-brightgreen?logo=pytest)](tests/)
-[![Linter: Ruff](https://img.shields.io/badge/Linter-Ruff_Clean-black?logo=ruff)](https://github.com/astral-sh/ruff)
 
 ---
 
 ## Executive Summary
 
-This project conducts an end-to-end commercial retention analysis and predictive machine learning study on **96,477 delivered orders** from the Brazilian e-commerce marketplace **Olist**.
+This project presents an end-to-end commercial retention analysis and predictive modeling framework built on **96,477 delivered orders** from the Brazilian e-commerce marketplace **Olist**.
 
-In e-commerce churn analytics, naive models often define churn retrospectively against the final date of the dataset. Because ~97% of marketplace customers purchase only once, such formulations create severe right-censoring target leakage—the model achieves an artificially inflated ROC-AUC (>0.92) by essentially predicting *when* a customer arrived rather than behavioral loyalty.
+Because Olist is predominantly a durable-goods marketplace where ~98.8% of customers make only a single purchase within a 6-month window, customer retention is framed as a **leakage-free Out-of-Time Rolling Snapshot** problem: predicting the rare repeat-purchase event (`repurchased_in_window = 1`) over a forward 180-day horizon using historical order, logistics, and review data strictly observed prior to each cutoff date ($T_0$).
 
-To provide credible, decision-grade insights for retail leadership, this study:
-1. **Uncovers Core Operational Drivers:** Identifies the *"Logistics Cliff"*—where satisfaction plummets from 4.1★ to below 2.5★ when deliveries slip more than 3 days past SLA.
-2. **Profiles Descriptive RFM Personas:** Segmenting 55,525 eligible customers into 4 strategic tiers, demonstrating that **At-Risk High Spenders control 61.1% of marketplace GMV**.
-3. **Implements Leakage-Free Temporal Modeling:** Establishes an observation cutoff date (T0 = 2018-03-01) and a forward 180-day repurchase window, evaluated using out-of-time chronological validation.
-4. **Monetizes Retention Precision:** Demonstrates an honest commercial simulation on held-out test cohorts (N = 8,329), showing that retention campaign viability hinges on win-back elasticity and voucher unit costs.
+**Key Modeling Outcome:** Across all evaluated classifiers, historical transaction and logistics features alone yield modest ranking signal above chance (ROC-AUC 0.5558–0.5852; PR-AUC 0.0165–0.0246 against a 0.0118 prevalence baseline; up to 1.84x lift in the top decile), demonstrating that repeat purchasing in durable marketplace retail is sparse and cannot be strongly predicted from prior order metadata alone.
+
+The study delivers four core analytical pillars:
+1. **Operational & Logistics Diagnostics (EDA):** Establishes the *"Logistics Cliff"*—where customer satisfaction drops sharply from >4.1★ to below 2.5★ once deliveries slip past promised SLAs, alongside stark regional transit and freight disparities.
+2. **Descriptive RFM Customer Segmentation:** Clusters the 55,525 pre-T0 eligible cohort into 4 behavioral personas, identifying that **At-Risk High Spenders represent 33.0% of customers while accounting for 61.1% (R$ 5.50M) of the R$ 9.01M pre-T0 cohort revenue**.
+3. **Out-of-Time Repeat Purchase Modeling:** Benchmarks Logistic Regression, Random Forest, and Tuned XGBoost across disjoint temporal snapshots (training on T0 = 2017-09-01, testing on T0 = 2018-03-01), enforcing strict post-T0 delivery/review censoring and in-pipeline imputation.
+4. **Commercial Break-Even & Scenario Simulation:** Evaluates Top-10% and Top-20% model targeting against a random-targeting control at identical outreach N, illustrating why paid voucher outreach is structurally unprofitable under a 1.18% base repurchase rate despite positive model lift (+R$ 2,626.24 incremental spend preserved in Top 10%).
 
 ---
 
 ## 🔍 Key Operational & Commercial Findings (EDA)
 
-The core business insights of this marketplace do not rely on churn classification; they emerge directly from operational and financial behavior.
+The strongest commercial insights of this marketplace emerge directly from operational logistics and unit economics, independent of predictive modeling.
 
 <p align="center">
   <img src="ecommerce-customer-churn-ltv/reports/figures/03_delay_vs_review_score.png" width="48%" />
@@ -33,29 +34,28 @@ The core business insights of this marketplace do not rely on churn classificati
 </p>
 
 ### 1. The "Logistics Cliff" (Delivery SLA vs. Satisfaction)
-- **Early / On-Time Deliveries:** Orders delivered ahead of the promised date maintain healthy customer satisfaction (**4.15★ to 4.25★** average review score), with 1-star reviews below 7%.
-- **The Breaking Point:** Once an order slips **1 to 3 days past the promised delivery estimate**, customer backlash triggers abruptly: average review scores drop to **2.48★**, and 1-star ratings surge to **43.7%**.
-- **Severe Delays (>7 days late):** Satisfaction collapses to **1.62★**, with 1-star reviews exceeding **65%**. Logistics reliability is the primary determinant of customer goodwill.
+- **Early / On-Time Deliveries:** Orders delivered on or before the promised date maintain strong customer satisfaction (**4.15★ to 4.25★** average review score), with 1-star reviews below 7%.
+- **The Breaking Point:** Once an order slips **1 to 3 days past SLA**, average review scores drop sharply and 1-star ratings surge; beyond 7 days late, 1-star ratings dominate customer feedback.
 
 ### 2. Regional Logistics Disparities
-- **The Southeast Anchor:** Customers in São Paulo (SP) and the Southeast macro-region benefit from local fulfillment infrastructure, with average lead times of **10.8 days** and low average freight fees (**R$ 19.20**).
-- **The Northern Logistics Tax:** Customers in the North and Northeast macro-regions face severe delivery friction: average transit times extend to **24.3 to 28.1 days**, while freight surcharges exceed **R$ 38.50 per order**.
+- **The Southeast Anchor:** Customers in São Paulo (SP) and the Southeast macro-region benefit from local fulfillment proximity, experiencing the fastest average delivery lead times and lowest freight costs.
+- **The Northern Logistics Tax:** Customers in the North and Northeast macro-regions endure significantly longer delivery lead times and higher average shipping surcharges per order.
 
 ---
 
 ## 🧩 Descriptive Customer Segmentation (RFM + K-Means)
 
-To assist marketing and CRM teams in organizing campaign treatments, customers were segmented into 4 strategic personas using normalized, log-transformed **Recency, Frequency, and Monetary (RFM)** dimensions. 
+To organize customer tiers for CRM and lifecycle analysis, the 55,525 pre-T0 test snapshot customers were segmented using log-transformed **Recency, Frequency, and Monetary (RFM)** metrics.
 
-> *Note on Modeling Hygiene:* These personas are strictly **descriptive and exploratory**. Because personas incorporate customer recency (which correlates with churn), they are explicitly excluded from predictive feature matrices to prevent circular target leakage.
+> *Methodological Note:* These personas are strictly **descriptive and exploratory**. Because personas incorporate customer recency, they are excluded from predictive model feature matrices to prevent circular reasoning.
 
 <p align="center">
   <img src="ecommerce-customer-churn-ltv/reports/figures/09_rfm_customer_personas.png" width="85%" />
 </p>
 
-### Final Descriptive Persona Breakdown (Eligible Cohort: 55,525 Customers)
+### Descriptive Persona Breakdown (Snapshot 2 Cohort: 55,525 Customers | R$ 9.01M Pre-T0 Cohort Revenue)
 
-| Persona Tier | Customer Count | Customer Share (%) | Avg Recency (Days) | Avg Frequency | Avg Monetary Spend | Total Revenue Contribution (R$) | Revenue Share (%) |
+| Persona Tier | Customer Count | Customer Share (%) | Avg Recency (Days) | Avg Frequency | Avg Monetary Spend | Cohort Revenue (R$) | Cohort Revenue Share (%) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Lost / Hibernating Shoppers** | 24,853 | 44.8% | 195.4d | 1.00 | R$ 68.64 | R$ 1,705,814.10 | 18.9% |
 | **At-Risk High Spenders** | 18,333 | 33.0% | 184.1d | 1.00 | R$ 300.27 | R$ 5,504,857.23 | **61.1%** |
@@ -63,23 +63,24 @@ To assist marketing and CRM teams in organizing campaign treatments, customers w
 | **Champions / Loyal VIPs** | 1,623 | 2.9% | 138.9d | 2.11 | R$ 302.04 | R$ 490,210.92 | 5.4% |
 | **Cohort Total** | **55,525** | **100.0%** | **157.2d** | **1.03** | **R$ 162.35** | **R$ 9,014,645.37** | **100.0%** |
 
-**Strategic Takeaway:** The top revenue priority for Olist is not mass re-engagement of low-value dormant shoppers, but protecting the **At-Risk High Spenders**, who comprise one-third of the user base but control **over 61% of cumulative gross revenue**.
-
 ---
 
-## 🤖 Predictive Churn Modeling Architecture
+## 🤖 Out-of-Time Predictive Modeling Architecture
 
-### 1. Leakage-Free Temporal Framing (Option B)
-To ensure production realism, customer histories are split strictly by calendar time:
-- **Observation Cutoff (T0 = 2018-03-01):** All behavioral, logistics, satisfaction, and monetary features are constructed *exclusively* from orders placed on or before T0.
-- **Outcome Window (T0 < t <= T0 + 180 days):** Customers are labeled as active (`is_churned = 0`) if they placed at least one repeat purchase within 180 days after T0. If no repeat purchase occurred, `is_churned = 1`.
-- **The Empirical Reality:** Across the 180-day window, only **1.18% (653 customers)** repurchased, while **98.82% (54,872 customers)** churned. This reflects the durable-goods, one-off marketplace nature of Olist.
+### 1. Rolling Temporal Snapshots & Strict T0 Censoring
+To evaluate temporal generalization without right-censoring bias or arrival-date recency shifts, the pipeline constructs two disjoint 180-day prediction horizons:
+- **Snapshot 1 (Train / Validation | T0 = 2017-09-01):**
+  - *Feature Window:* Orders from 2016-10-03 to 2017-08-31.
+  - *Outcome Window:* Repurchases between 2017-09-01 and 2018-02-28 (180 days).
+  - *Size:* **21,664 customers** partitioned via stratified 80/20 split into **17,331 Train** (1.63% repurchase) and **4,333 Validation** (1.64% repurchase).
+- **Snapshot 2 (Out-of-Time Test | T0 = 2018-03-01):**
+  - *Feature Window:* Orders from 2016-10-03 to 2018-03-01.
+  - *Outcome Window:* Repurchases between 2018-03-01 and 2018-08-28 (180 days).
+  - *Size:* **55,525 customers**, with **653 repeat buyers (1.18% positive class)** and **54,872 non-repurchasers (`is_churned = 1`, 98.82%)**.
+- **Point-in-Time Feature Hygiene:** Any order delivery timestamp or customer review created *after* the snapshot's respective T0 is censored to `NaN` (in transit / unreviewed at cutoff). Median imputation, scaling, and top-15 category grouping are encapsulated inside a Scikit-Learn `ColumnTransformer` fitted exclusively on the training partition.
 
-### 2. Chronological Out-of-Time Data Splitting
-Rather than naive random shuffling (which leaks temporal trends), customers were partitioned chronologically by initial arrival date (`first_purchase_timestamp`):
-- **Training Set (Earliest 70%):** 38,867 customers (2016-10-03 to 2017-12-08 | 98.96% churn).
-- **Validation Set (Intermediate 15%):** 8,329 customers (2017-12-08 to 2018-01-22 | 98.68% churn) — used exclusively for hyperparameter tuning and decision threshold optimization.
-- **Held-Out Test Set (Final 15%):** 8,329 customers (2018-01-22 to 2018-03-01 | 98.34% churn) — strictly unseen evaluation cohort.
+### 2. Evaluation on the Rare Positive Class (`repurchased_in_window = 1`)
+Because 98.82% of Snapshot 2 customers do not repurchase within 180 days, classification accuracy at a standard 0.50 cutoff is uninformative (a constant zero predictor achieves 98.82% accuracy). All models are evaluated on ranking, precision-recall against prevalence, probabilistic calibration, and top-decile lift for the rare `1.18%` repeat-buyer class.
 
 ---
 
@@ -90,77 +91,84 @@ Rather than naive random shuffling (which leaks temporal trends), customers were
   <img src="ecommerce-customer-churn-ltv/reports/figures/10_model_evaluation_dashboard.png" width="48%" />
 </p>
 
-### Baseline Benchmarks vs. Tuned XGBoost (Held-out Test Cohort: N = 8,329)
+### Out-of-Time Test Scoreboard (Snapshot 2: N = 55,525 | Prevalence Baseline = 0.0118)
 
-| Model Pipeline | Accuracy | Precision | Recall | F1-Score | ROC-AUC | PR-AUC | Brier Score (Calibration) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **1. Dummy (Most Frequent)** | 98.34% | 98.34% | 100.0% | 99.16% | 0.5000 | 0.9834 | 0.0166 |
-| **2. Logistic Regression** | 98.34% | 98.34% | 100.0% | 99.16% | 0.5584 | 0.9864 | 0.0163 |
-| **3. Random Forest (100 Trees)** | 98.34% | 98.34% | 100.0% | 99.16% | 0.5654 | 0.9864 | 0.0163 |
-| **4. Tuned XGBoost (Champion)** | 98.34% | 98.34% | 100.0% | 99.16% | **0.5296** | **0.9845** | **0.0163** |
+| Model Pipeline | ROC-AUC | PR-AUC | Prevalence Baseline | Brier Score | Top 10% Gains | Top 10% Lift | Top 20% Gains | Top 20% Lift |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **1. Dummy (Prior Mean)** | 0.5000 | 0.0118 | 0.0118 | 0.0116 | 9.6% | 0.96x | 19.6% | 0.98x |
+| **2. Logistic Regression** | **0.5852** | **0.0246** | 0.0118 | 0.1921 | 18.2% | 1.82x | **29.7%** | **1.49x** |
+| **3. Random Forest (100 Trees)** | 0.5660 | 0.0181 | 0.0118 | 0.2037 | 16.2% | 1.62x | 29.1% | 1.45x |
+| **4. Tuned XGBoost** | 0.5558 | 0.0165 | 0.0118 | 0.1940 | **18.4%** | **1.84x** | 27.1% | 1.36x |
 
-### Why Accuracy is a Misleading Metric
-Because 98.34% of the test cohort actually churned, a trivial Dummy Classifier predicting "Churn" for every single person achieves 98.34% Accuracy despite possessing zero predictive skill (ROC-AUC = 0.5000).  
-Under genuine retail e-commerce imbalance, **ROC-AUC, PR-AUC, and the Brier Score** are the only honest metrics. Predicting repeat buyers from basic transactional friction alone yields a modest signal (~0.53 to 0.57 AUC), proving that repeat purchasing in durable marketplace goods is sparse and requires category-specific lifecycle modeling.
+### Key Analytical Observations
+- **Modest Signal Above Chance:** Logistic Regression achieves the highest overall ranking score (ROC-AUC `0.5852`, PR-AUC `0.0246`—more than double the `0.0118` prevalence baseline), while Tuned XGBoost captures **18.4% of all repeat buyers in its top 10% slice (1.84x Lift)**.
+- **Calibration Trade-off:** Training with `class_weight="balanced"` and `scale_pos_weight` stretches predicted probabilities upward to improve rare-class separation, raising Brier scores (`0.1921–0.2037`) relative to the uninformative prior (`0.0116`).
+- **Practical Interpretation:** None of the tested architectures predicts repeat purchase strongly from transaction metadata alone. Capturing high-precision repeat intent in durable marketplace goods would require richer behavioral signals (session clickstreams, email engagement, or replenishable product hierarchies).
 
 ---
 
-## 🧠 Tree-SHAP Feature Attribution
+## 🧠 Tree-SHAP Model Attribution (Near-Chance Caveat)
 
-To understand what governs customer churn risk, Tree-SHAP (Shapley Additive Explanations) was computed on 2,500 representative test cohort customers.
+Tree-SHAP values were computed on 2,500 customers from Snapshot 2 to inspect how the Tuned XGBoost model weighs its input features.
+
+> **Interpretability Caveat:** Because the Tuned XGBoost model exhibits modest predictive discrimination (ROC-AUC `0.5558`), these SHAP attributions **describe the internal weighting mechanics of this specific weak model** rather than establishing causal drivers of customer behavior.
 
 <p align="center">
   <img src="ecommerce-customer-churn-ltv/reports/figures/11_shap_summary_beeswarm.png" width="48%" />
   <img src="ecommerce-customer-churn-ltv/reports/figures/12_shap_feature_importance_bar.png" width="48%" />
 </p>
 
-### Top Strategic Drivers of Churn:
-1. **Avg Review Score (Mean Impact: 0.1280):** Low review scores (1★ to 2★) push customer log-odds heavily toward churn.
-2. **Avg Delivery Lead Time (Mean Impact: 0.1112):** Extended delivery lead times (>15 days) consistently drive customer departure.
-3. **Avg Installments (Mean Impact: 0.0855):** Financing behavior serves as a proxy for ticket size and purchase commitment.
-4. **Avg Freight Ratio (Mean Impact: 0.0794):** Customers paying a high percentage of product value in shipping fees exhibit higher churn risk.
-5. **Max Delivery Delay (Mean Impact: 0.0733):** Packages arriving after the promised SLA strongly increase churn probability.
+### Top 5 Features Weighted by Tuned XGBoost:
+1. **Recency Days** (Mean |SHAP|: `0.1308`)
+2. **Avg Installments** (Mean |SHAP|: `0.1186`)
+3. **Avg Freight Ratio** (Mean |SHAP|: `0.0940`)
+4. **Max Delivery Delay** (Mean |SHAP|: `0.0929`)
+5. **Total Spend** (Mean |SHAP|: `0.0597`)
 
 ---
 
-## 💰 Commercial Retention & Illustrative ROI Simulation
+## 💰 Commercial Retention & Break-Even Scenario Simulation
 
-A common flaw in churn simulations is crediting all targeted users as "saved," including false positives who never intended to churn. In this study, both Blanket Marketing and ML-Targeted campaigns are held to the exact same rigorous rule:
-Preserved Spend = Sum over Targeted of (is_churned * Spend * WIN_BACK_RATE)
+To evaluate whether predictive ranking translates into viable marketing economics, this scenario analysis tests **Top-k% model targeting** on held-out Snapshot 2 (N = 55,525) against a **Random-Targeting Baseline at the exact same N**.
 
-Only customers who were **both targeted AND actually churned** can be saved, guaranteeing that ML-targeted gross preserved can never exceed blanket marketing gross preserved.
+### Simulation Assumptions & Scope
+- **Illustrative Win-Back Assumption:** The baseline scenario tests a **25% win-back rate**, which is substantially higher than Olist's natural 180-day repeat purchase prevalence (**1.18%–1.63%**).
+- **Spend as Revenue Proxy:** Preserved value uses **historical customer spend (`total_spend`)** as a proxy for future gross order revenue, **not net contribution margin or profit**.
+- **Crediting Rule:** Only targeted customers who actually retained/repurchased value within the target cohort contribute to preserved spend.
 
 <p align="center">
-  <img src="ecommerce-customer-churn-ltv/reports/figures/15_financial_simulation_roi.png" width="60%" />
+  <img src="ecommerce-customer-churn-ltv/reports/figures/15_financial_simulation_roi.png" width="85%" />
 </p>
 
-### Macro Strategy Comparison (Held-out Test Cohort: N = 8,329)
+### 1. Scenario Comparison: Model Targeting vs. Random Baseline (R$ 15.00 Voucher | 25% Win-Back)
 
-| Strategy | Customers Targeted | Targeted Share (%) | Campaign Cost (R$) | Gross Preserved (R$) | Net Profit Preserved (R$) | Campaign ROI (%) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **1. Status Quo (Do Nothing)** | 0 | 0.0% | R$ 0.00 | R$ 0.00 | R$ 0.00 | 0.0% |
-| **2. Blanket Marketing (All Test Users)** | 8,329 | 100.0% | R$ 124,935.00 | R$ 311,923.20 | R$ 186,988.20 | 149.7% |
-| **3. ML-Targeted Precision (@ 0.10)** | 8,329 | 100.0% | R$ 124,935.00 | R$ 311,923.20 | R$ 186,988.20 | 149.7% |
+Across all 55,525 customers in Snapshot 2, the 653 repeat buyers represent a cumulative spend pool of **R$ 106,353.25**.
 
-*Assumptions: R$ 15.00 voucher cost, 25% win-back rate. Tuned on Validation set.*
+| Strategy | Customers Targeted (N) | Targeted % | Campaign Cost (R$) | Gross Spend Preserved (R$) | Net Profit (R$) | Campaign ROI (%) | Incremental Value vs. Random (Same N) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **1. Status Quo (Do Nothing)** | 0 | 0.0% | R$ 0.00 | R$ 0.00 | R$ 0.00 | 0.0% | R$ 0.00 |
+| **2. Top 10% ML-Targeted** | 5,552 | 10% | R$ 83,280.00 | R$ 5,284.83 | -R$ 77,995.17 | -93.7% | **+R$ 2,626.24** |
+| **3. Top 20% ML-Targeted** | 11,105 | 20% | R$ 166,575.00 | R$ 7,128.86 | -R$ 159,446.14 | -95.7% | **+R$ 1,811.20** |
+| **4. Blanket Marketing (100%)** | 55,525 | 100% | R$ 832,875.00 | R$ 26,588.31 | -R$ 806,286.69 | -96.8% | R$ 0.00 |
 
-### Illustrative Sensitivity Matrix (Win-Back Elasticity vs. Outreach Cost)
+### 2. Break-Even Analysis (Win-Back Rate Required for Zero Net Profit)
 
-Because retail response rates and voucher economics vary, an illustrative sensitivity analysis was conducted across 9 operational scenarios:
+| Voucher Unit Cost (R$) | Blanket Break-Even Win-Back | Top 10% ML Break-Even Win-Back | Natural Prevalence Rate |
+| :---: | :---: | :---: | :---: |
+| **R$ 10.00** | 522.08% | 262.64% | 1.18% |
+| **R$ 15.00** | 783.12% | 393.96% | 1.18% |
+| **R$ 20.00** | 1044.16% | 525.28% | 1.18% |
 
-| Win-Back Rate (%) | Voucher Unit Cost (R$) | Campaign Spend (R$) | Gross Preserved (R$) | Net Profit Preserved (R$) | Campaign ROI (%) |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| **10% (Low)** | R$ 10.00 | R$ 83,290.00 | R$ 124,769.28 | R$ 41,479.28 | **+49.8%** |
-| **10% (Low)** | R$ 15.00 | R$ 124,935.00 | R$ 124,769.28 | -R$ 165.72 | **-0.1%** |
-| **10% (Low)** | R$ 20.00 | R$ 166,580.00 | R$ 124,769.28 | -R$ 41,810.72 | **-25.1%** |
-| **25% (Base)** | R$ 10.00 | R$ 83,290.00 | R$ 311,923.20 | R$ 228,633.20 | **+274.5%** |
-| **25% (Base)** | R$ 15.00 | R$ 124,935.00 | R$ 311,923.20 | R$ 186,988.20 | **+149.7%** |
-| **25% (Base)** | R$ 20.00 | R$ 166,580.00 | R$ 311,923.20 | R$ 145,343.20 | **+87.3%** |
-| **40% (High)** | R$ 10.00 | R$ 83,290.00 | R$ 499,077.12 | R$ 415,787.12 | **+499.2%** |
-| **40% (High)** | R$ 15.00 | R$ 124,935.00 | R$ 499,077.12 | R$ 374,142.12 | **+299.5%** |
-| **40% (High)** | R$ 20.00 | R$ 166,580.00 | R$ 499,077.12 | R$ 332,497.12 | **+199.6%** |
+### 3. Top 10% Targeted Slice Breakdown by Descriptive Persona (Snapshot 2)
 
-**Commercial Insight:** If campaign win-back responsiveness is low (~10%) and voucher costs exceed R$ 15.00, retention campaigns become **unprofitable (-25.1% ROI)**. Retention marketing is not universally profitable; campaigns must be matched to high-spend tiers (At-Risk High Spenders) to maintain margin safety.
+| Persona Tier | Targeted in Top 10% | Share of Top 10% (%) | Gross Spend Preserved (R$) | Net Profit (R$) | ROI (%) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Champions / Loyal VIPs** | 469 | 8.4% | R$ 2,214.59 | -R$ 4,820.41 | -68.5% |
+| **At-Risk High Spenders** | 1,470 | 26.5% | R$ 1,361.56 | -R$ 20,688.44 | -93.8% |
+| **Active / Recent Buyers** | 2,934 | 52.8% | R$ 1,552.64 | -R$ 42,457.36 | -96.5% |
+| **Lost / Hibernating Shoppers** | 679 | 12.2% | R$ 156.05 | -R$ 10,028.95 | -98.5% |
+
+**Commercial Takeaway:** While ML ranking outperforms random selection by **+R$ 2,626.24** in the top decile, paid cash voucher campaigns (R$ 10–R$ 20 per contact) require mathematically infeasible break-even win-back rates (>260%) given the 1.18% base repurchase rate. Retention initiatives in this marketplace should rely on **zero-marginal-cost digital channels** (automated email/push triggers) rather than paid discount blasts.
 
 ---
 
@@ -168,21 +176,21 @@ Because retail response rates and voucher economics vary, an illustrative sensit
 
 ### 1. Clone & Set Up Environment
 ```bash
-git clone https://github.com/your-username/ecommerce-customer-churn-ltv.git
+git clone https://github.com/bruno-reichert/ecommerce-customer-churn-ltv.git
 cd ecommerce-customer-churn-ltv/ecommerce-customer-churn-ltv
 
-# Install dependencies (Python 3.13+)
+# Create virtual environment and install dependencies (Python 3.13+)
 uv sync
 ```
 
 ### 2. Download Raw Olist Data
-Download the 8 relational CSV files and place them into `data/raw/`. See [data/README.md](ecommerce-customer-churn-ltv/data/README.md) for direct browser download links. Alternatively, if you have the Kaggle CLI installed, you may choose to run the following command:
+Download the 7 relational CSV files used by the pipeline and place them into `data/raw/`. See [data/README.md](ecommerce-customer-churn-ltv/data/README.md) for direct browser download links. Alternatively, if you have the Kaggle CLI installed:
 ```bash
 kaggle datasets download -d olistbr/brazilian-ecommerce -p data/raw/ --unzip
 ```
 
 ### 3. Run the Full End-to-End Analytics Pipeline
-Execute all 7 stages sequentially in ~35 seconds:
+Execute all 7 stages sequentially inside the `uv` environment:
 ```bash
 uv run python run_pipeline.py
 ```
@@ -207,27 +215,28 @@ ecommerce-customer-churn-ltv/          <- Repository Root
 │       └── ci.yml                     <- Automated CI Quality Gate (Ruff + Pytest)
 ├── ecommerce-customer-churn-ltv/      <- Core Project Workspace
 │   ├── data/
-│   │   ├── raw/                       <- 8 raw Olist relational CSVs
-│   │   ├── processed/                 <- Clean customer & order Parquet datasets
+│   │   ├── raw/                       <- Raw Olist relational CSVs
+│   │   ├── processed/                 <- Snapshot Parquet datasets (train/test)
 │   │   └── README.md                  <- Kaggle acquisition guide & CC BY-NC-SA 4.0 license
 │   ├── models/
-│   │   └── best_xgboost_churn_pipeline.joblib <- Production-ready champion model artifact
+│   │   └── best_xgboost_churn_pipeline.joblib <- Saved Tuned XGBoost pipeline artifact
 │   ├── reports/
-│   │   ├── figures/                   <- Generated high-res analytical dashboards (01 to 15)
-│   │   └── metrics.json               <- Centralized dynamic KPI repository (source of truth)
+│   │   ├── figures/                   <- High-res analytical dashboards (01 to 15)
+│   │   └── metrics.json               <- Single source of truth for all reported metrics
 │   ├── src/
 │   │   ├── audit_data.py              <- Schema & license validation script
-│   │   ├── config.py                  <- Central configuration (T0 cutoff, ratios, costs)
-│   │   ├── data_processing.py         <- Relational merging & Option B T0 feature synthesis
+│   │   ├── config.py                  <- Central config & metrics merge helper
+│   │   ├── data_processing.py         <- Rolling snapshot builder & T0 censoring
 │   │   ├── segmentation.py            <- Descriptive RFM clustering & persona profiling
-│   │   ├── model_pipeline.py          <- ColumnTransformer with in-pipeline category grouping
-│   │   ├── baseline_models.py         <- Baseline benchmarks & probability calibration
-│   │   ├── train_xgboost.py           <- Cross-validated hyperparameter optimization
-│   │   ├── model_evaluation.py        <- Out-of-time evaluation & threshold locking
-│   │   ├── shap_explainability.py     <- Tree-SHAP beeswarm and feature importance
-│   │   └── financial_simulation.py    <- Commercial retention simulation & sensitivity grid
+│   │   ├── model_pipeline.py          <- Out-of-time splitting & sklearn pipeline
+│   │   ├── baseline_models.py         <- Repurchase baselines, calibration & lift
+│   │   ├── train_xgboost.py           <- PR-AUC hyperparameter tuning
+│   │   ├── model_evaluation.py        <- Cumulative gains & diagnostic dashboard
+│   │   ├── shap_explainability.py     <- Tree-SHAP feature weighting plots
+│   │   └── financial_simulation.py    <- Scenario & break-even ROI simulation
 │   ├── tests/
-│   │   ├── test_data_processing.py    <- Synthetic unit tests for joins, SLA, and T0 aggregation
+│   │   ├── test_data_processing.py    <- Synthetic unit tests for joins and T0 censoring
+│   │   ├── test_metrics_keys.py       <- Integrity test for reports/metrics.json
 │   │   ├── test_pipeline.py           <- Synthetic pipeline invariants & probability bounds
 │   │   └── test_t0_leakage.py         <- Anti-leakage guardrail tests for T0 cutoff
 │   ├── pyproject.toml                 <- Canonical project dependencies & metadata
@@ -235,11 +244,8 @@ ecommerce-customer-churn-ltv/          <- Repository Root
 │   └── run_pipeline.py                <- Master ignition runner (executes steps 1 to 7)
 ├── .gitignore
 ├── LICENSE                            <- Open-source MIT License
-├── powerbi_readme.md
 └── README.md
 ```
-
-
 
 ---
 
