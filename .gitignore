@@ -191,3 +191,7 @@ ecommerce-customer-churn-ltv/models/*.joblib
 ecommerce-customer-churn-ltv/models/*.pkl
 *.parquet
 *.joblib
+
+# Repomix packed outputs
+**/repomix-output*.xml
+repomix-output*.xml

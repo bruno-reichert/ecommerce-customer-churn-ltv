@@ -6,32 +6,37 @@ This repository uses the public Brazilian E-Commerce dataset published by Olist 
 
 ## Kaggle Download Instructions
 
-### Option 1: Automated Download via Kaggle CLI (Recommended)
-1. Install the official Kaggle CLI:
-   `pip install kaggle`
-
-2. Place your `kaggle.json` API token in `~/.kaggle/kaggle.json` (Linux/macOS) or `%USERPROFILE%\.kaggle\kaggle.json` (Windows).
-
-3. Download and unpack all CSVs directly into `data/raw/`:
-   `kaggle datasets download -d olistbr/brazilian-ecommerce -p data/raw/ --unzip`
-
-### Option 2: Manual Download
+### Option 1: Direct Browser Download (Recommended)
 1. Visit the Kaggle dataset page: [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce).
 2. Click **Download (103 MB)**.
-3. Unzip the archive and place all 8 CSV files into the `data/raw/` directory:
-   - `olist_orders_dataset.csv`
-   - `olist_customers_dataset.csv`
-   - `olist_order_items_dataset.csv`
-   - `olist_order_payments_dataset.csv`
-   - `olist_order_reviews_dataset.csv`
-   - `olist_products_dataset.csv`
-   - `olist_geolocation_dataset.csv`
-   - `product_category_name_translation.csv`
+3. Unzip the archive and place the relational CSV files into the `data/raw/` directory.
+
+### Option 2: Automated Download via Kaggle CLI (Optional)
+If you have the Kaggle CLI installed and configured with `~/.kaggle/kaggle.json`:
+```bash
+kaggle datasets download -d olistbr/brazilian-ecommerce -p data/raw/ --unzip
+```
+
+---
+
+## Relational Files Used by the Pipeline (7 Core CSVs)
+
+While the complete Kaggle archive contains 9 files (including `olist_sellers_dataset.csv` and `olist_geolocation_dataset.csv`), this customer-level retention pipeline strictly ingests the following **7 core relational CSVs**:
+
+1. `olist_orders_dataset.csv`
+2. `olist_customers_dataset.csv`
+3. `olist_order_items_dataset.csv`
+4. `olist_order_payments_dataset.csv`
+5. `olist_order_reviews_dataset.csv`
+6. `olist_products_dataset.csv`
+7. `product_category_name_translation.csv`
+
+*(Note: `olist_sellers_dataset.csv` and `olist_geolocation_dataset.csv` are unused in the current feature pipeline.)*
 
 ---
 
 ## Dataset Attribution & License Check
-- **Original Publisher:** Olist and Andre Sionek
+- **Original Publisher:** Olist and André Sionek
 - **Platform:** Kaggle
 - **Data License:** CC BY-NC-SA 4.0 (Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International)
 - **Code License:** MIT License
