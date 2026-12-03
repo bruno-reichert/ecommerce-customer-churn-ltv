@@ -179,101 +179,93 @@
         "test_cohort_size": 55525,
         "repurchased_count": 653,
         "prevalence_rate_pct": 1.18,
-        "at_risk_spend_pool_brl": 106353.25,
+        "avg_repurchaser_spend_brl": 162.87,
         "strategy_scoreboard": [
             {
-                "Strategy": "1. Status Quo (Do Nothing)",
-                "Customers Targeted": 0,
-                "Targeted %": "0.0%",
-                "Campaign Cost (R$)": 0.0,
-                "Gross Preserved (R$)": 0.0,
-                "Net Profit (R$)": 0.0,
-                "ROI (%)": 0.0,
-                "Incremental vs Random (R$)": 0.0
-            },
-            {
                 "Strategy": "Top 10% ML-Targeted",
-                "Customers Targeted": 5552,
-                "Targeted %": "10%",
+                "Targeted (N)": 5552,
                 "Campaign Cost (R$)": 83280.0,
-                "Gross Preserved (R$)": 5284.83,
-                "Net Profit (R$)": -77995.17,
-                "ROI (%)": -93.7,
-                "Incremental vs Random (R$)": 2626.24
+                "ML Repurchasers Captured": 120,
+                "ML Capture Share (%)": 18.4,
+                "Random Expected Captured": 65.3,
+                "Random Capture Share (%)": 10.0,
+                "Extra vs. Random (Users)": 54.7,
+                "Slice Natural Rate (%)": 2.16
             },
             {
                 "Strategy": "Top 20% ML-Targeted",
-                "Customers Targeted": 11105,
-                "Targeted %": "20%",
+                "Targeted (N)": 11105,
                 "Campaign Cost (R$)": 166575.0,
-                "Gross Preserved (R$)": 7128.86,
-                "Net Profit (R$)": -159446.14,
-                "ROI (%)": -95.7,
-                "Incremental vs Random (R$)": 1811.2
+                "ML Repurchasers Captured": 177,
+                "ML Capture Share (%)": 27.1,
+                "Random Expected Captured": 130.6,
+                "Random Capture Share (%)": 20.0,
+                "Extra vs. Random (Users)": 46.4,
+                "Slice Natural Rate (%)": 1.59
             },
             {
-                "Strategy": "Blanket Marketing (100%)",
-                "Customers Targeted": 55525,
-                "Targeted %": "100%",
+                "Strategy": "Blanket Outreach (100%)",
+                "Targeted (N)": 55525,
                 "Campaign Cost (R$)": 832875.0,
-                "Gross Preserved (R$)": 26588.31,
-                "Net Profit (R$)": -806286.69,
-                "ROI (%)": -96.8,
-                "Incremental vs Random (R$)": 0.0
+                "ML Repurchasers Captured": 653,
+                "ML Capture Share (%)": 100.0,
+                "Random Expected Captured": 653.0,
+                "Random Capture Share (%)": 100.0,
+                "Extra vs. Random (Users)": 0.0,
+                "Slice Natural Rate (%)": 1.18
             }
         ],
         "breakeven_analysis": [
             {
-                "Voucher Unit Cost": "R$ 10.00",
-                "Blanket Break-Even Win-Back": "522.08%",
-                "Top 10% ML Break-Even Win-Back": "262.64%",
-                "Natural Prevalence Rate": "1.18%"
+                "Voucher Cost (R$)": "R$ 10.00",
+                "Avg Repurchaser Spend (R$)": 162.87,
+                "Break-Even Conversion (%)": 6.14,
+                "Natural Rate (%)": 1.18,
+                "Multiple of Natural Rate": 5.2
             },
             {
-                "Voucher Unit Cost": "R$ 15.00",
-                "Blanket Break-Even Win-Back": "783.12%",
-                "Top 10% ML Break-Even Win-Back": "393.96%",
-                "Natural Prevalence Rate": "1.18%"
+                "Voucher Cost (R$)": "R$ 15.00",
+                "Avg Repurchaser Spend (R$)": 162.87,
+                "Break-Even Conversion (%)": 9.21,
+                "Natural Rate (%)": 1.18,
+                "Multiple of Natural Rate": 7.8
             },
             {
-                "Voucher Unit Cost": "R$ 20.00",
-                "Blanket Break-Even Win-Back": "1044.16%",
-                "Top 10% ML Break-Even Win-Back": "525.28%",
-                "Natural Prevalence Rate": "1.18%"
+                "Voucher Cost (R$)": "R$ 20.00",
+                "Avg Repurchaser Spend (R$)": 162.87,
+                "Break-Even Conversion (%)": 12.28,
+                "Natural Rate (%)": 1.18,
+                "Multiple of Natural Rate": 10.4
             }
         ],
         "persona_payoff_top10": [
             {
                 "Persona": "Active / Recent Buyers",
                 "Targeted in Top 10%": 2934,
-                "Targeted Share %": 52.845821325648416,
-                "Spend Preserved (R$)": 1552.64,
-                "Net Profit (R$)": -42457.36,
-                "ROI (%)": -96.5
+                "Share of Top 10% (%)": 52.8,
+                "Repurchasers": 56,
+                "Natural Repurchase Rate (%)": 1.91
             },
             {
                 "Persona": "At-Risk High Spenders",
                 "Targeted in Top 10%": 1470,
-                "Targeted Share %": 26.476945244956774,
-                "Spend Preserved (R$)": 1361.56,
-                "Net Profit (R$)": -20688.44,
-                "ROI (%)": -93.8
+                "Share of Top 10% (%)": 26.5,
+                "Repurchasers": 26,
+                "Natural Repurchase Rate (%)": 1.77
             },
             {
                 "Persona": "Champions / Loyal VIPs",
                 "Targeted in Top 10%": 469,
-                "Targeted Share %": 8.447406340057636,
-                "Spend Preserved (R$)": 2214.59,
-                "Net Profit (R$)": -4820.41,
-                "ROI (%)": -68.5
+                "Share of Top 10% (%)": 8.4,
+                "Repurchasers": 24,
+                "Natural Repurchase Rate (%)": 5.12
             },
             {
                 "Persona": "Lost / Hibernating Shoppers",
                 "Targeted in Top 10%": 679,
-                "Targeted Share %": 12.229827089337174,
-                "Spend Preserved (R$)": 156.05,
-                "Net Profit (R$)": -10028.95,
-                "ROI (%)": -98.5
+                "Share of Top 10% (%)": 12.2,
+                "Repurchasers": 14,
+                "Natural Repurchase Rate (%)": 2.06
             }
         ]
     }

@@ -19,8 +19,8 @@ Because Olist is predominantly a durable-goods marketplace where ~98.8% of custo
 The study delivers four core analytical pillars:
 1. **Operational & Logistics Diagnostics (EDA):** Establishes the *"Logistics Cliff"*—where customer satisfaction drops sharply from >4.1★ to below 2.5★ once deliveries slip past promised SLAs, alongside stark regional transit and freight disparities.
 2. **Descriptive RFM Customer Segmentation:** Clusters the 55,525 pre-T0 eligible cohort into 4 behavioral personas, identifying that **At-Risk High Spenders represent 33.0% of customers while accounting for 61.1% (R$ 5.50M) of the R$ 9.01M pre-T0 cohort revenue**.
-3. **Out-of-Time Repeat Purchase Modeling:** Benchmarks Logistic Regression, Random Forest, and Tuned XGBoost across disjoint temporal snapshots (training on T0 = 2017-09-01, testing on T0 = 2018-03-01), enforcing strict post-T0 delivery/review censoring and in-pipeline imputation.
-4. **Commercial Break-Even & Scenario Simulation:** Evaluates Top-10% and Top-20% model targeting against a random-targeting control at identical outreach N, illustrating why paid voucher outreach is structurally unprofitable under a 1.18% base repurchase rate despite positive model lift (+R$ 2,626.24 incremental spend preserved in Top 10%).
+3. **Out-of-Time Repeat Purchase Modeling:** Benchmarks Logistic Regression, Random Forest, and Tuned XGBoost across rolling snapshots with **non-overlapping outcome windows** (training on T0 = 2017-09-01, testing on T0 = 2018-03-01), enforcing strict post-T0 delivery/review censoring and in-pipeline imputation.
+4. **Commercial Targeting & Break-Even Scenario Analysis:** Compares Top-10% and Top-20% model targeting against random selection at identical outreach $N$ (capturing 18.4% vs. 10.0% of natural repurchasers in the top decile), showing that a paid voucher campaign would require roughly **5–10x the natural repurchase rate** in incremental conversions to break even.
 
 ---
 
@@ -68,7 +68,7 @@ To organize customer tiers for CRM and lifecycle analysis, the 55,525 pre-T0 tes
 ## 🤖 Out-of-Time Predictive Modeling Architecture
 
 ### 1. Rolling Temporal Snapshots & Strict T0 Censoring
-To evaluate temporal generalization without right-censoring bias or arrival-date recency shifts, the pipeline constructs two disjoint 180-day prediction horizons:
+To evaluate temporal generalization without right-censoring bias or arrival-date recency shifts, the pipeline constructs two rolling snapshots with **non-overlapping outcome windows**:
 - **Snapshot 1 (Train / Validation | T0 = 2017-09-01):**
   - *Feature Window:* Orders from 2016-10-03 to 2017-08-31.
   - *Outcome Window:* Repurchases between 2017-09-01 and 2018-02-28 (180 days).
@@ -102,6 +102,7 @@ Because 98.82% of Snapshot 2 customers do not repurchase within 180 days, classi
 
 ### Key Analytical Observations
 - **Modest Signal Above Chance:** Logistic Regression achieves the highest overall ranking score (ROC-AUC `0.5852`, PR-AUC `0.0246`—more than double the `0.0118` prevalence baseline), while Tuned XGBoost captures **18.4% of all repeat buyers in its top 10% slice (1.84x Lift)**.
+- **Model Selection for Downstream Explainability:** Although Logistic Regression leads on overall ROC-AUC and PR-AUC, **Tuned XGBoost** is used for Tree-SHAP attribution and the targeting scenario analysis due to its native Tree-SHAP compatibility, near-identical ranking performance, and highest top-decile capture lift (1.84x).
 - **Calibration Trade-off:** Training with `class_weight="balanced"` and `scale_pos_weight` stretches predicted probabilities upward to improve rare-class separation, raising Brier scores (`0.1921–0.2037`) relative to the uninformative prior (`0.0116`).
 - **Practical Interpretation:** None of the tested architectures predicts repeat purchase strongly from transaction metadata alone. Capturing high-precision repeat intent in durable marketplace goods would require richer behavioral signals (session clickstreams, email engagement, or replenishable product hierarchies).
 
@@ -127,48 +128,57 @@ Tree-SHAP values were computed on 2,500 customers from Snapshot 2 to inspect how
 
 ---
 
-## 💰 Commercial Retention & Break-Even Scenario Simulation
+## 💰 Commercial Targeting & Break-Even Scenario Analysis
 
-To evaluate whether predictive ranking translates into viable marketing economics, this scenario analysis tests **Top-k% model targeting** on held-out Snapshot 2 (N = 55,525) against a **Random-Targeting Baseline at the exact same N**.
+To evaluate whether predictive ranking translates into viable marketing economics, this scenario analysis tests **Top-k% model targeting** on held-out Snapshot 2 (N = 55,525) against a **Random-Targeting Baseline at the exact same N**, alongside a conversion break-even assessment.
 
-### Simulation Assumptions & Scope
-- **Illustrative Win-Back Assumption:** The baseline scenario tests a **25% win-back rate**, which is substantially higher than Olist's natural 180-day repeat purchase prevalence (**1.18%–1.63%**).
-- **Spend as Revenue Proxy:** Preserved value uses **historical customer spend (`total_spend`)** as a proxy for future gross order revenue, **not net contribution margin or profit**.
-- **Crediting Rule:** Only targeted customers who actually retained/repurchased value within the target cohort contribute to preserved spend.
+### Simulation Assumptions & Methodology
+- **Observational Baseline vs. Uplift:** The targeting comparison reports **natural repurchasers captured** under each slice without assuming an artificial voucher win-back multiplier.
+- **Spend as Revenue Proxy:** The break-even analysis uses **historical average spend per repurchaser (`R$ 162.87`)** as a proxy for future gross order value, **not net contribution margin or profit**.
+- **Break-Even Formula:** The minimum incremental conversion rate required for a paid outreach campaign to achieve zero net revenue loss is computed as $\text{Voucher Cost} \div \text{Avg Repurchaser Spend}$.
 
 <p align="center">
   <img src="ecommerce-customer-churn-ltv/reports/figures/15_financial_simulation_roi.png" width="85%" />
 </p>
 
-### 1. Scenario Comparison: Model Targeting vs. Random Baseline (R$ 15.00 Voucher | 25% Win-Back)
+### 1. Targeting Comparison: Model Ranking vs. Random Baseline (R$ 15.00 Voucher)
 
-Across all 55,525 customers in Snapshot 2, the 653 repeat buyers represent a cumulative spend pool of **R$ 106,353.25**.
+Across all 55,525 customers in Snapshot 2, there are **653 natural repurchasers (1.18% overall prevalence)**.
 
-| Strategy | Customers Targeted (N) | Targeted % | Campaign Cost (R$) | Gross Spend Preserved (R$) | Net Profit (R$) | Campaign ROI (%) | Incremental Value vs. Random (Same N) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **1. Status Quo (Do Nothing)** | 0 | 0.0% | R$ 0.00 | R$ 0.00 | R$ 0.00 | 0.0% | R$ 0.00 |
-| **2. Top 10% ML-Targeted** | 5,552 | 10% | R$ 83,280.00 | R$ 5,284.83 | -R$ 77,995.17 | -93.7% | **+R$ 2,626.24** |
-| **3. Top 20% ML-Targeted** | 11,105 | 20% | R$ 166,575.00 | R$ 7,128.86 | -R$ 159,446.14 | -95.7% | **+R$ 1,811.20** |
-| **4. Blanket Marketing (100%)** | 55,525 | 100% | R$ 832,875.00 | R$ 26,588.31 | -R$ 806,286.69 | -96.8% | R$ 0.00 |
+| Strategy | Customers Targeted (N) | Campaign Cost (R$) | ML Repurchasers Captured | ML Capture Share (%) | Random Expected Captured | Random Share (%) | Extra vs. Random (Users) | Natural Rate in Slice (%) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Top 10% ML-Targeted** | 5,552 | R$ 83,280.00 | **120** | **18.4%** | 65.3 | 10.0% | **+54.7** | **2.16%** |
+| **Top 20% ML-Targeted** | 11,105 | R$ 166,575.00 | **177** | **27.1%** | 130.6 | 20.0% | **+46.4** | **1.59%** |
+| **Blanket Outreach (100%)** | 55,525 | R$ 832,875.00 | 653 | 100.0% | 653.0 | 100.0% | 0.0 | 1.18% |
 
-### 2. Break-Even Analysis (Win-Back Rate Required for Zero Net Profit)
+### 2. Break-Even Incremental Conversion Analysis (vs. 1.18% Natural Prevalence)
 
-| Voucher Unit Cost (R$) | Blanket Break-Even Win-Back | Top 10% ML Break-Even Win-Back | Natural Prevalence Rate |
-| :---: | :---: | :---: | :---: |
-| **R$ 10.00** | 522.08% | 262.64% | 1.18% |
-| **R$ 15.00** | 783.12% | 393.96% | 1.18% |
-| **R$ 20.00** | 1044.16% | 525.28% | 1.18% |
+| Voucher Unit Cost (R$) | Avg Repurchaser Spend (R$) | Break-Even Conversion (%) | Natural Prevalence (%) | Multiple of Natural Rate |
+| :---: | :---: | :---: | :---: | :---: |
+| **R$ 10.00** | R$ 162.87 | **6.14%** | 1.18% | **5.2x** |
+| **R$ 15.00** | R$ 162.87 | **9.21%** | 1.18% | **7.8x** |
+| **R$ 20.00** | R$ 162.87 | **12.28%** | 1.18% | **10.4x** |
 
-### 3. Top 10% Targeted Slice Breakdown by Descriptive Persona (Snapshot 2)
+### 3. Top 10% Targeted Slice Composition by Descriptive Persona (Snapshot 2)
 
-| Persona Tier | Targeted in Top 10% | Share of Top 10% (%) | Gross Spend Preserved (R$) | Net Profit (R$) | ROI (%) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Champions / Loyal VIPs** | 469 | 8.4% | R$ 2,214.59 | -R$ 4,820.41 | -68.5% |
-| **At-Risk High Spenders** | 1,470 | 26.5% | R$ 1,361.56 | -R$ 20,688.44 | -93.8% |
-| **Active / Recent Buyers** | 2,934 | 52.8% | R$ 1,552.64 | -R$ 42,457.36 | -96.5% |
-| **Lost / Hibernating Shoppers** | 679 | 12.2% | R$ 156.05 | -R$ 10,028.95 | -98.5% |
+| Persona Tier | Targeted in Top 10% (N) | Share of Top 10% (%) | Natural Repurchasers | Natural Repurchase Rate (%) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Champions / Loyal VIPs** | 469 | 8.4% | 24 | **5.12%** |
+| **Lost / Hibernating Shoppers** | 679 | 12.2% | 14 | 2.06% |
+| **Active / Recent Buyers** | 2,934 | 52.8% | 56 | 1.91% |
+| **At-Risk High Spenders** | 1,470 | 26.5% | 26 | 1.77% |
 
-**Commercial Takeaway:** While ML ranking outperforms random selection by **+R$ 2,626.24** in the top decile, paid cash voucher campaigns (R$ 10–R$ 20 per contact) require mathematically infeasible break-even win-back rates (>260%) given the 1.18% base repurchase rate. Retention initiatives in this marketplace should rely on **zero-marginal-cost digital channels** (automated email/push triggers) rather than paid discount blasts.
+**Commercial Takeaway:** A paid voucher would need roughly **5–10x the natural repurchase rate** in incremental conversions to break even. While model ranking raises the natural repurchase rate among targeted users (2.16% in the top 10% vs. 1.18% overall), it does not measure a voucher's causal incremental effect, which requires a randomized A/B test or uplift modeling. Given these economics, lower-cost channels (such as automated email or push notifications) are worth testing experimentally before deploying paid discounts.
+
+---
+
+## ⚠️ Known Limitations
+
+1. **Rare Positive Class & Metric Noise:** The target is defined as repurchasing within 180 days (`repurchased_in_window = 1`). Because only **1.18%** of Snapshot 2 customers repeat buy, ranking and precision-recall metrics across thresholds carry substantial statistical variance.
+2. **Snapshot User Overlap & Validation Design:** The 21,664 customers observed in Snapshot 1 (`2017-09-01`) also appear inside the broader Snapshot 2 cohort (`2018-03-01`), and the 80/20 Train/Validation split is stratified randomly within Snapshot 1 rather than separated chronologically.
+3. **Revenue Proxy vs. Net Margin:** Break-even and spend figures rely on **historical gross payment spend** as a proxy for future order value rather than gross margin or net profit after fulfillment and COGS.
+4. **Associational Ranking vs. Causal Uplift:** The commercial scenario analysis does not estimate the true causal lift of offering a discount voucher; determining whether a voucher alters customer behavior requires a controlled A/B experiment or causal uplift modeling.
+5. **Archived Legacy Dashboard:** The Power BI dashboard artifacts stored in `archive/` reflect an earlier project iteration and methodology prior to the rolling snapshot redesign.
 
 ---
 
@@ -213,11 +223,12 @@ ecommerce-customer-churn-ltv/          <- Repository Root
 ├── .github/
 │   └── workflows/
 │       └── ci.yml                     <- Automated CI Quality Gate (Ruff + Pytest)
+├── archive/                           <- Archived earlier-methodology Power BI & roadmap files
 ├── ecommerce-customer-churn-ltv/      <- Core Project Workspace
 │   ├── data/
 │   │   ├── raw/                       <- Raw Olist relational CSVs
 │   │   ├── processed/                 <- Snapshot Parquet datasets (train/test)
-│   │   └── README.md                  <- Kaggle acquisition guide & CC BY-NC-SA 4.0 license
+│   │   └── README.md                  <- Kaggle acquisition guide & 7-CSV schema notes
 │   ├── models/
 │   │   └── best_xgboost_churn_pipeline.joblib <- Saved Tuned XGBoost pipeline artifact
 │   ├── reports/
@@ -233,14 +244,14 @@ ecommerce-customer-churn-ltv/          <- Repository Root
 │   │   ├── train_xgboost.py           <- PR-AUC hyperparameter tuning
 │   │   ├── model_evaluation.py        <- Cumulative gains & diagnostic dashboard
 │   │   ├── shap_explainability.py     <- Tree-SHAP feature weighting plots
-│   │   └── financial_simulation.py    <- Scenario & break-even ROI simulation
+│   │   └── financial_simulation.py    <- Break-even & targeting scenario analysis
 │   ├── tests/
 │   │   ├── test_data_processing.py    <- Synthetic unit tests for joins and T0 censoring
 │   │   ├── test_metrics_keys.py       <- Integrity test for reports/metrics.json
 │   │   ├── test_pipeline.py           <- Synthetic pipeline invariants & probability bounds
 │   │   └── test_t0_leakage.py         <- Anti-leakage guardrail tests for T0 cutoff
-│   ├── pyproject.toml                 <- Canonical project dependencies & metadata
-│   ├── requirements.txt               <- Synchronized dependency lockfile
+│   ├── pyproject.toml                 <- Canonical project dependencies & dev group
+│   ├── requirements.txt               <- Synchronized runtime dependency lockfile
 │   └── run_pipeline.py                <- Master ignition runner (executes steps 1 to 7)
 ├── .gitignore
 ├── LICENSE                            <- Open-source MIT License
