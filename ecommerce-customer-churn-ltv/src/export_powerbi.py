@@ -13,7 +13,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import joblib
 import pandas as pd
-
 from src.config import DATA_POWERBI, DATA_PROCESSED, MODELS_DIR, T0_TEST_TIMESTAMP
 from src.model_pipeline import prepare_features_and_target
 
