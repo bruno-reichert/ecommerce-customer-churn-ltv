@@ -46,22 +46,22 @@
 
 ### 🧮 Phase 2: Explicit DAX Semantic Layer (`_Measures` Table)
 
-- [ ] **2.1 Initialize Measures Container:**
+- [X] **2.1 Initialize Measures Container:**
   - Create a disconnected blank table named `_Measures`.
-- [ ] **2.2 Core Commercial & Volume Measures:**
+- [X] **2.2 Core Commercial & Volume Measures:**
   - `[Total GMV]` = Sum of `fact_orders[total_payment_value]`.
   - `[Total Delivered Orders]` = `DISTINCTCOUNT(fact_orders[order_id])`.
   - `[Total Eligible Customers]` = `DISTINCTCOUNT(dim_customers[customer_unique_id])`.
   - `[Avg Order Value (AOV)]` = `DIVIDE([Total GMV], [Total Delivered Orders], 0)`.
   - `[Pre-T0 Cohort Spend]` = Sum of `dim_customers[total_spend]`.
-- [ ] **2.3 Retention & Repurchase Diagnostics (Snapshot 2 Truth):**
+- [X] **2.3 Retention & Repurchase Diagnostics (Snapshot 2 Truth):**
   - `[Natural Repurchasers (180d)]` = `CALCULATE(COUNTROWS(dim_customers), dim_customers[repurchased_in_window] = 1)`.
   - `[Dormant Customers]` = `CALCULATE(COUNTROWS(dim_customers), dim_customers[repurchased_in_window] = 0)`.
   - `[Observed Repurchase Rate %]` = `DIVIDE([Natural Repurchasers (180d)], [Total Eligible Customers], 0)`.
   - `[Observed Dormancy Rate %]` = `1 - [Observed Repurchase Rate %]`.
   - `[Historical Repeat Buyer Count]` = `CALCULATE(COUNTROWS(dim_customers), dim_customers[total_orders] > 1)`.
   - `[Historical Repeat Buyer Rate %]` = `DIVIDE([Historical Repeat Buyer Count], [Total Eligible Customers], 0)`.
-- [ ] **2.4 Operational Logistics & Quality Measures:**
+- [X] **2.4 Operational Logistics & Quality Measures:**
   - `[Avg Delivery Lead Time]` = `AVERAGE(fact_orders[actual_delivery_days])`.
   - `[Avg Review Score]` = `AVERAGE(fact_orders[review_score])`.
   - `[Late Deliveries Count]` = `CALCULATE(COUNTROWS(fact_orders), fact_orders[is_late_delivery] = 1)`.
@@ -69,14 +69,14 @@
   - `[1-Star Reviews Count]` = `CALCULATE(COUNTROWS(fact_orders), fact_orders[review_score] = 1)`.
   - `[1-Star Review Rate %]` = `DIVIDE([1-Star Reviews Count], CALCULATE(COUNTROWS(fact_orders), NOT(ISBLANK(fact_orders[review_score]))), 0)`.
   - `[Avg Freight Ratio %]` = `AVERAGE(fact_orders[freight_ratio])`.
-- [ ] **2.5 ML Targeting, Decile Lift & Scenario Measures:**
+- [X] **2.5 ML Targeting, Decile Lift & Scenario Measures:**
   - `[Top 10% Targeted Count]` = `CALCULATE(COUNTROWS(dim_customers), dim_customers[is_top_10_pct] = 1)`.
   - `[Top 10% ML Repurchasers Caught]` = `CALCULATE([Natural Repurchasers (180d)], dim_customers[is_top_10_pct] = 1)`.
   - `[Top 10% ML Capture Share %]` = `DIVIDE([Top 10% ML Repurchasers Caught], [Natural Repurchasers (180d)], 0)`.
   - `[Top 10% Random Expected Caught]` = `[Natural Repurchasers (180d)] * 0.10`.
   - `[Top 10% Lift Factor]` = `DIVIDE([Top 10% ML Repurchasers Caught], [Top 10% Random Expected Caught], 1)`.
   - `[Top 10% In-Slice Repurchase Rate %]` = `DIVIDE([Top 10% ML Repurchasers Caught], [Top 10% Targeted Count], 0)`.
-  - `[Avg Repurchaser Spend]` = `DIVIDE(CALCULATE(SUM(dim_customers[total_spend]), dim_customers[repurchased_in_window] = 1), [Natural Repurchasers (180d)], 0)`.
+  - `[Avg Repurchaser Spend = `DIVIDE(CALCULATE(SUM(dim_customers[total_spend]), dim_customers[repurchased_in_window] = 1), [Natural Repurchasers (180d)], 0)`.
   - *Dynamic Scenario Parameters (DAX / What-If):*
     - `[Voucher Cost Parameter]` = Dynamic input (Default: `R$ 15.00`, options: R$ 10, R$ 15, R$ 20).
     - `[Campaign Cost (Top 10%)]` = `[Top 10% Targeted Count] * [Voucher Cost Parameter]`.
