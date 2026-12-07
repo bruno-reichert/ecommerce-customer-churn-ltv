@@ -89,18 +89,18 @@
 
 #### 📊 Page 1: Executive Overview & Commercial Health
 * **Narrative Focus:** Healthy order/revenue scaling contrasted with extreme "one-and-done" attrition and revenue concentration.
-- [ ] **Top Metric Header (4 KPI Cards):**
+- [X] **Top Metric Header (4 KPI Cards):**
   - Pre-$T_0$ Cohort GMV (`R$ 9.01M`) | Total Pre-$T_0$ Customers (`55,525`).
   - Historical Repeat Rate (`2.92%` / 1,623 repeat buyers) | 180-Day Out-of-Time Repurchase Rate (`1.18%` / 653 users).
-- [ ] **Visual 1.1 (Macro Growth):** Clustered Column & Line Combo Chart:
+- [X] **Visual 1.1 (Macro Growth):** Clustered Column & Line Combo Chart:
   - X-Axis: `dim_monthly_summary[order_month]` (or `dim_date[Year-Month]`).
   - Column Y-Axis: `total_orders`.
   - Line Y-Axis: `total_gmv` (highlighting the November 2017 Black Friday volume inflection).
-- [ ] **Visual 1.2 (Revenue Concentration Pareto):** 100% Stacked Bar or Donut Chart:
+- [X] **Visual 1.2 (Revenue Concentration Pareto):** 100% Stacked Bar or Donut Chart:
   - Category: `dim_customers[persona]`.
   - Values: Customer Share % vs. Pre-$T_0$ Spend Share %.
   - Explicit Callout: Highlight that **At-Risk High Spenders represent 33.0% of users but control 61.1% (R$ 5.50M) of revenue**.
-- [ ] **Visual 1.3 (Persona Commercial Diagnostic Matrix):**
+- [X] **Visual 1.3 (Persona Commercial Diagnostic Matrix):**
   - Rows: `dim_customers[persona]`.
   - Values: `[Total Eligible Customers]`, `Customer Share %`, `Avg Recency (Days)`, `Avg Lifetime Orders`, `Avg Monetary Spend (R$)`, `Total Spend (R$)`, `Revenue Share %`.
 
