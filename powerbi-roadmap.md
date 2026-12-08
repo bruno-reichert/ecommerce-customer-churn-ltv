@@ -106,18 +106,18 @@
 
 #### 🚚 Page 2: Logistics Friction & Customer Backlash
 * **Narrative Focus:** Identifying the operational inflection point where logistics delays trigger severe customer backlash and 1-star reviews.
-- [ ] **Top Metric Header (4 KPI Cards):**
+- [X] **Top Metric Header (4 KPI Cards):**
   - Avg Delivery Lead Time (`12.5 days`) | Late Delivery Rate (`8.1%`).
   - Avg Customer Review (`4.16★`) | 1-Star Review Share (`12.7%`).
-- [ ] **Visual 2.1 (The "Logistics Cliff"):** Clustered Column & Line Combo Chart:
+- [X] **Visual 2.1 (The "Logistics Cliff"):** Clustered Column & Line Combo Chart:
   - X-Axis: Delivery SLA Buckets (calculated column in `fact_orders`: `>5d Early`, `0-5d Early`, `1-3d Late`, `4-7d Late`, `>7d Late`).
   - Column Y-Axis: `[Avg Review Score]` (Color-coded: Green on-time $\rightarrow$ Dark Red $>7\text{d}$ late).
   - Line Y-Axis: `[1-Star Review Rate %]` (Demonstrating the jump from $<7\%$ on-time to $>50\%$ when $>3\text{d}$ late).
-- [ ] **Visual 2.2 (Regional Lead Times & Freight Burden):** Clustered Bar / Dual-Axis Chart:
+- [X] **Visual 2.2 (Regional Lead Times & Freight Burden):** Clustered Bar / Dual-Axis Chart:
   - Category: Brazilian Macro-Regions (`Southeast`, `South`, `Midwest`, `Northeast`, `North`).
   - Bar 1: `[Avg Delivery Lead Time]` (10.8d Southeast vs. 22.6d North).
   - Bar 2: `[Avg Freight Value]` (R$ 19.84 Southeast vs. R$ 41.07 North).
-- [ ] **Visual 2.3 (State-Level Logistics Diagnostic Matrix):**
+- [X] **Visual 2.3 (State-Level Logistics Diagnostic Matrix):**
   - Rows: `customer_state` (with conditional formatting data bars).
   - Values: `Delivered Orders`, `Avg Delivery Days`, `Late Delivery Rate %`, `Avg Freight Ratio %`, `Avg Review Score`.
 
