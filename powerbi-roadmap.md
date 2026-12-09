@@ -123,22 +123,22 @@
 
 #### 🤖 Page 3: ML CRM Targeting & Break-Even Simulator
 * **Narrative Focus:** Demonstrating why blanket discount campaigns destroy margin in durable retail, and proving the commercial value of Top 10% ML targeting.
-- [ ] **Top Metric Header (4 KPI Cards):**
+- [X] **Top Metric Header (4 KPI Cards):**
   - Baseline Repurchase Rate (`1.18%`) | Top 10% Targeted Group (`5,552 users`).
   - ML Repurchasers Caught (`120 / 653` = `18.4%` capture) | Top 10% Lift Factor (`1.84x` vs. random).
-- [ ] **Visual 3.1 (ML Targeting vs. Random Selection):** Clustered Bar Chart:
+- [X] **Visual 3.1 (ML Targeting vs. Random Selection):** Clustered Bar Chart:
   - X-Axis: Outreach Strategy (`Top 10% ML`, `Top 20% ML`, `Top 50% ML`, `100% Blanket`).
   - Series 1: `% of Total Repurchasers Captured (ML Ranking)` (18.4%, 27.1%, 55.0%, 100%).
   - Series 2: `% Captured by Random Selection (Same N)` (10.0%, 20.0%, 50.0%, 100%).
-- [ ] **Visual 3.2 (The Commercial Hurdle - Break-Even Analysis):** Clustered Column Chart:
+- [X] **Visual 3.2 (The Commercial Hurdle - Break-Even Analysis):** Clustered Column Chart:
   - X-Axis: Voucher Cost (`R$ 10.00`, `R$ 15.00`, `R$ 20.00`).
   - Y-Axis: Required Incremental Conversion Rate (`6.14%`, `9.21%`, `12.28%`).
   - Reference Line: Natural Repurchase Rate (`1.18%`).
   - Data Labels: Annotate required lift multiples (`5.2x`, `7.8x`, `10.4x`).
-- [ ] **Visual 3.3 (Top 10% Slice Composition by Persona):** Matrix / Stacked Bar:
+- [X] **Visual 3.3 (Top 10% Slice Composition by Persona):** Matrix / Stacked Bar:
   - Breakdown of who gets targeted in the top decile: Active/Recent Buyers (52.8%), At-Risk High Spenders (26.5%), Lost/Hibernating (12.2%), Champions (8.4%).
   - Displays natural repurchase rate within each persona slice (highlighting Champions at 5.12% vs. At-Risk High Spenders at 1.77%).
-- [ ] **Visual 3.4 (High-Value Action Table):** Interactive Customer Grid:
+- [X] **Visual 3.4 (High-Value Action Table):** Interactive Customer Grid:
   - Filtered to Top 10% priority: `customer_unique_id`, `persona`, `total_spend`, `repurchase_probability`, `churn_probability`, `targeting_tier`, `favorite_category`.
 
 ---
