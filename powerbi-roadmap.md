@@ -145,18 +145,18 @@
 
 ### 🎛️ Phase 4: Micro-UX, Tooltips, Drill-Throughs & Interactivity
 
-- [ ] **4.1 Custom Tooltip Canvas (`Tooltip_Persona`):**
+- [X] **4.1 Custom Tooltip Canvas (`Tooltip_Persona`):**
   - Create a dedicated hidden tooltip page (320x240 px).
   - Visual: Centroid snapshot card displaying Avg Recency, Lifetime Orders, AOV, and Repeat Rate when hovering over any Persona visual on Pages 1 & 3.
-- [ ] **4.2 Drill-Through Canvas (`Regional Deep-Dive`):**
+- [X] **4.2 Drill-Through Canvas (`Regional Deep-Dive`):**
   - Create a dedicated hidden drill-through page configured for `customer_state`.
   - Visual: Deep-dive view of freight surcharges, average delivery lead times, and negative review rates for individual states within a selected macro-region.
-- [ ] **4.3 Global Executive Slicer Panel (Synchronized):**
+- [X] **4.3 Global Executive Slicer Panel (Synchronized):**
   - Date Range Slicer (tied to `dim_date`).
   - Customer Persona Slicer (multi-select buttons).
   - Macro-Region / State Dropdown.
   - ML Targeting Tier Slicer (`Top 10% Priority`, `Top 11-20% Secondary`, `Remaining 80%`).
-- [ ] **4.4 Cross-Filtering & Interaction Hardening:**
+- [X] **4.4 Cross-Filtering & Interaction Hardening:**
   - Audit visual interactions (`Format -> Edit Interactions`).
   - Ensure KPI cards and benchmark lines maintain global cohort context when slice-level filtering is active.
 
