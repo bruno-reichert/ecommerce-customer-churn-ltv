@@ -164,7 +164,7 @@
 
 ### 💎 Phase 5: Formatting, Theme Standardization & Data Audit
 
-- [ ] **5.1 Professional Corporate Palette Alignment:**
+- [X] **5.1 Professional Corporate Palette Alignment:**
   - Base Primary (Navy/Slate): `#2c3e50`
   - Accent / Primary Action (Blue): `#2980b9`
   - Positive / On-Time (Emerald): `#27ae60`
@@ -172,24 +172,24 @@
   - Critical / Logistics Cliff / Churn (Crimson): `#e74c3c`
   - Neutral Gridlines & Muted Text: `#7f8c8d`, `#ecf0f1`
   - Standard Typography: Segoe UI (Clean, executive layout).
-- [ ] **5.2 Number & Currency Formatting Pass:**
+- [X] **5.2 Number & Currency Formatting Pass:**
   - Currency: Explicitly formatted as `R$ #,##0.00` (Brazilian Real).
   - Percentages: Strictly formatted to 1 or 2 decimals (`0.0%` / `0.00%`).
   - Large volumes: Displayed cleanly as thousands (`k`) or millions (`M`).
-- [ ] **5.3 Integrity Reconciliation against `reports/metrics.json`:**
-  - [ ] Cohort count: exactly **55,525**.
-  - [ ] 180-day repurchasers: exactly **653 (1.18%)**.
-  - [ ] Top 10% captured repurchasers: exactly **120 (18.4% capture share)**.
-  - [ ] Top 10% lift factor: exactly **1.84x**.
-  - [ ] Avg repurchaser spend: exactly **R$ 162.87**.
-  - [ ] Persona spend share: At-Risk High Spenders = **61.1%**.
+- [X] **5.3 Integrity Reconciliation against `reports/metrics.json`:**
+  - [X] Cohort count: exactly **55,525**.
+  - [X] 180-day repurchasers: exactly **653 (1.18%)**.
+  - [X] Top 10% captured repurchasers: exactly **120 (18.4% capture share)**.
+  - [X] Top 10% lift factor: exactly **1.84x**.
+  - [X] Avg repurchaser spend: exactly **R$ 162.87**.
+  - [X] Persona spend share: At-Risk High Spenders = **61.1%**.
 
 ---
 
 ### 📦 Phase 6: Delivery & Portfolio Artifacts
 
-- [ ] **6.1 Save Production File:** Save clean report as `olist_customer_retention_analytics.pbix`.
-- [ ] **6.2 High-Resolution Visual Exports:**
+- [x] **6.1 Save Production File:** Save clean report as `olist_customer_retention_analytics.pbix`.
+- [X] **6.2 High-Resolution Visual Exports:**
   - Export full report to high-resolution Executive PDF.
   - Export PNG snapshots of Page 1, Page 2, and Page 3 for README showcase.
 - [ ] **6.3 Documentation Update:**

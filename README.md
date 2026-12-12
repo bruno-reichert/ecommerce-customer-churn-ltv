@@ -260,6 +260,28 @@ ecommerce-customer-churn-ltv/          <- Repository Root
 
 ---
 
+## 📊 Interactive Power BI Executive Dashboard
+
+An interactive 3-page decision-support dashboard modeled on a robust **Star Schema** (`fact_orders` connected to `dim_customers` and `dim_date`), translating the Python out-of-time pipeline into an executive business intelligence interface.
+
+<p align="center">
+  <img src="ecommerce-customer-churn-ltv/reports/figures/pbi_page1_overview.png" width="95%" />
+</p>
+
+### Key Dashboard Capabilities:
+* **Page 1 (Commercial Health & Revenue Concentration):** Tracks macro GMV growth, repeat purchase rates (1.18% 180-day baseline), and exposes that **At-Risk High Spenders represent 33.0% of customers but control 61.1% (R$ 5.50M) of historical revenue**.
+* **Page 2 (Logistics Friction & The Logistics Cliff):** Visualizes the operational cliff where delays >3 days collapse customer satisfaction below 2.5★ and spike 1-star reviews past 50%, alongside regional freight and lead-time disparities.
+* **Page 3 (Predictive Retention & Break-Even Simulator):** Compares Top-10% ML targeting against random chance (1.84x Lift, capturing 120 repeat buyers), demonstrating that paid vouchers require a 9.21% conversion rate (7.8x the natural baseline) to break even.
+* **Micro-UX & Interactivity:** Features a dedicated **2×2 RFM hover tooltip** (`Tooltip_Persona`), state-level **drill-through navigation** (`Regional Deep-Dive`), and synchronized cross-page filtering.
+
+<p align="center">
+  <img src="ecommerce-customer-churn-ltv/reports/figures/pbi_page2_logistics.png" width="48%" />
+  <img src="ecommerce-customer-churn-ltv/reports/figures/pbi_page3_roi.png" width="48%" />
+</p>
+
+
+---
+
 ## 📜 Dataset Attribution & Licensing
 - **Dataset Attribution:** [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), published on Kaggle by Olist and André Sionek.
 - **Data License:** [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International).
