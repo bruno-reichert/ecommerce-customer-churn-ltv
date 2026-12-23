@@ -1,11 +1,15 @@
 /*
-Exercise 5: Review Score vs Delivery Delay
-Buckets order delivery delays using a CTE and CASE WHEN, evaluating the impact of logistics friction on review scores.
+Exercise 5: Review score vs delivery delay. Bucket delays with CASE WHEN and compare average review scores.
 
 Key Findings (The Logistics Cliff):
 - On-time/early deliveries maintain high customer satisfaction (4.29 avg stars across ~90k orders).
 - Arriving just 1-3 days late drops ratings by a full star (3.29 stars).
 - Arriving > 7 days late causes complete customer backlash, collapsing review scores down to 1.70 stars.
+
+The Tables & Join:
+' data/raw/olist_orders_dataset.csv' (order_id, order_status, order_delivered_customer_date, order_estimated_delivery_date)
+' data/raw/olist_order_reviews_dataset.csv' (order_id, review_score)
+Filter: WHERE orders.order_status = 'delivered' AND orders.order_delivered_customer_date IS NOT NULL
 */
 
 WITH order_delays AS (      
