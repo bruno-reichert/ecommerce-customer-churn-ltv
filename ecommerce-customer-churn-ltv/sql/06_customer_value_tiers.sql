@@ -1,6 +1,13 @@
 /*
-Exercise 6: Customer value tiers: total spend per customer, split into tiers with CASE WHEN , plus each
-tier's share of revenue
+Exercise 6: Customer Value Tiers
+Segments delivered customers by lifetime spend using CASE WHEN, and calculates each tier's 
+share of total marketplace revenue using a window function SUM(...) OVER ().
+
+Key Findings:
+- Total marketplace delivered revenue: R$ 15.42M across 93,357 unique customers.
+- Revenue concentration is heavy: High spenders and Whales (> R$ 300) make up only ~11% of 
+  customers but drive over 40% of total GMV (R$ 6.2M).
+- Nearly half of all customers (46.3%) spent under R$ 100, generating just 16.9% of revenue.
 */
 
 WITH total_spend_per_customer AS (
